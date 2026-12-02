@@ -23,7 +23,8 @@ Claude が毎週自動で開発・公開する Roblox ゲーム。
 5. コインで「部品」（新しい形・色・素材、部品の数の上限）や「お店」（店頭の陳列台・壁と床・キャッチコピー）を拡張
 6. 店の「自宅」ドアから自分の部屋へ。作ったアイテムをマス目に飾れる。他の人の自宅を訪問していいねもできる
 7. 「めぐる」で他の人の店へ行って買い物（買ったものは自宅に飾れる）
-8. 毎日のログインボーナス、留守中の売上、「目標」の報酬、店の評判（★）、冬の季節イベント（12/1〜1/7）
+8. 作ったアイテムは「手に持って歩く」で持ち歩けるほか、広場の噴水のまわりの「作品コーナー」に1つ飾れる（ほかの人はいいね・作者の店へワープ）
+9. 毎日のログインボーナス、留守中の売上、「目標」の報酬、店の評判（★）、季節イベント（冬 12/1〜1/7：クリスマス・大みそか・お正月・初売りを含む／バレンタイン 2/1〜2/14）
 
 ## コードの構成（src）
 ### server（ServerScriptService）
@@ -43,12 +44,14 @@ Claude が毎週自動で開発・公開する Roblox ゲーム。
 | GoalService | 目標の報酬 |
 | SeasonService | 季節イベントの飾り |
 | TravelService | お店めぐりのワープ |
+| HoldService | 作ったアイテムを手に持つ道具（Tool） |
+| ExhibitService | 広場の作品コーナー（展示台・いいね・作者の店へ） |
 
 ### client（StarterPlayerScripts）
-Hud（コイン・お題・通知）、Workshop（工房）、ShelfPanel（陳列台）、PartShop（部品）、ShopPanel（お店）、GoalsPanel（目標）、TravelPanel（めぐる）、HomePanel（模様替え）、Guide（初回ガイド・ボーナス表示）、Prompts（自分の店か他人の店かでプロンプトを切り替え）、UI・Sounds・State（共通部品）
+Hud（コイン・お題・通知）、Workshop（工房）、ShelfPanel（陳列台）、PartShop（部品）、ShopPanel（お店）、GoalsPanel（目標）、TravelPanel（めぐる）、HomePanel（模様替え）、ExhibitPanel（作品コーナー）、DecorFun（飾りの動き）、Guide（初回ガイド・ボーナス表示）、Prompts（自分の店か他人の店かでプロンプトを切り替え）、UI・Sounds・State（共通部品）
 
 ### shared（ReplicatedStorage）
-Config（設定値・バージョン）、Catalog（部品一覧）、ItemBuilder（デザインの検証・価値・3D化）、ShopUpgrades（店の拡張一覧）、Goals（目標一覧）、Theme（今週のお題）、Season（季節イベントの期間）、Net（リモート通信）
+Config（設定値・バージョン）、Catalog（部品一覧）、ItemBuilder（デザインの検証・価値・3D化）、ShopUpgrades（店の拡張一覧）、Goals（目標一覧）、Theme（今週のお題）、Season（季節イベントの期間）、Templates（工房の見本）、Net（リモート通信）
 
 ## 課金を入れるとき（DIRECTION.md で指示があったら）
 課金はまだ入れていません。入れるときは次の「解放する処理」に Developer Products / ゲームパスの購入処理をつなぐ想定です。
