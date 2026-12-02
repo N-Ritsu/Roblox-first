@@ -59,16 +59,22 @@ local function slotOf(player: Player): number?
 	return nil
 end
 
-local function setLabel(index: number, text: string)
+local function setLabel(index: number, text: string, top: boolean?)
 	local pedestal = pedestals[index]
 	local gui = pedestal:FindFirstChild("NameTag")
 	local label = gui and gui:FindFirstChild("Text")
 	if label and label:IsA("TextLabel") then
-		-- 空いている台には案内を、うすい色で出す
+		-- 空いている台には案内を、うすい色で出す。今日の人気No.1は王冠と金色の札
 		local empty = text == ""
-		label.Text = if empty then "ここに作品を飾れます" else text
+		label.Text = if empty then "ここに作品を飾れます" elseif top then "👑 " .. text else text
 		label.TextColor3 = if empty then Color3.fromRGB(150, 135, 120) else Color3.fromRGB(70, 55, 40)
+		label.BackgroundColor3 = if top and not empty then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(255, 250, 235)
 		label.BackgroundTransparency = if empty then 0.5 else 0.15
+	end
+	-- 台のふちの金色の輪（今日の人気No.1のときだけ見える）
+	local ring = pedestal.Parent and pedestal.Parent:FindFirstChild("TopRing" .. index)
+	if ring and ring:IsA("BasePart") then
+		ring.Transparency = if top and not empty then 0 else 1
 	end
 end
 
@@ -98,6 +104,23 @@ local function tagText(player: Player, design: any, designId: string): string
 	return if count > 0 then ("%s ♥%d"):format(text, count) else text
 end
 
+-- その作品が今日の人気No.1か（いいね2つ以上）
+local function isTop(player: Player, designId: string): boolean
+	local top, topKey = ExhibitService.TodayTop()
+	return top ~= nil and top.count >= 2 and topKey == ("%d:%s"):format(player.UserId, designId)
+end
+
+-- 飾られている全部の台の名札を今の状態に（1位が入れかわったとき・日付が変わったとき）
+local function refreshLabels()
+	for index, slot in slots do
+		local profile = DataService.Get(slot.player)
+		local design = profile and profile.designs[slot.designId]
+		if design then
+			setLabel(index, tagText(slot.player, design, slot.designId), isTop(slot.player, slot.designId))
+		end
+	end
+end
+
 local function place(index: number, player: Player, design: any, designId: string)
 	clear(index)
 	local pedestal = pedestals[index]
@@ -111,7 +134,7 @@ local function place(index: number, player: Player, design: any, designId: strin
 	if prompt and prompt:IsA("ProximityPrompt") then
 		prompt.ObjectText = ("%s さんの作品"):format(player.DisplayName)
 	end
-	setLabel(index, tagText(player, design, designId))
+	setLabel(index, tagText(player, design, designId), isTop(player, designId))
 end
 
 -- 飾る（designId が nil なら片付ける）
@@ -194,9 +217,7 @@ function ExhibitService.Like(liker: Player, index: number)
 	if design then
 		entry.name = design.name
 	end
-	if design then
-		setLabel(index, tagText(slot.player, design, slot.designId))
-	end
+	refreshLabels()
 	noticeEvent:FireClient(liker, "いいねしました！")
 	noticeEvent:FireClient(slot.player, ("%s さんが作品コーナーの「%s」にいいねしてくれた！"):format(liker.DisplayName, if design then design.name else "作品"))
 	-- 今日の人気No.1が入れかわったら（いいね2つ以上から）、作者に知らせる。広場の掲示板にも出る
@@ -217,6 +238,8 @@ local function buildPedestals(parent: Instance)
 		Build.Part(parent, { Name = "ExhibitBase", Size = Vector3.new(3, 0.4, 3), CFrame = facing * CFrame.new(0, 0.6, 0), Color = Color3.fromRGB(120, 85, 60), Material = Enum.Material.Wood })
 		local pedestal = Build.Part(parent, { Name = "Pedestal" .. i, Size = Vector3.new(2.4, 2.2, 2.4), CFrame = facing * CFrame.new(0, 1.9, 0), Color = Color3.fromRGB(240, 235, 225), Material = Enum.Material.Marble })
 		pedestal:SetAttribute("ExhibitIndex", i)
+		local ring = Build.Part(parent, { Name = "TopRing" .. i, Size = Vector3.new(0.25, 3, 3), CFrame = facing * CFrame.new(0, 2.85, 0) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(255, 205, 70), Material = Enum.Material.Neon, Shape = Enum.PartType.Cylinder, Transparency = 1, CanCollide = false })
+		ring.CanQuery = false
 		pedestals[i] = pedestal
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "ExhibitPrompt"
@@ -318,6 +341,16 @@ function ExhibitService.Start()
 		end
 		return result, message
 	end
+	-- 日付が変わったら王冠を外す（1分ごとに確かめる）
+	task.spawn(function()
+		while true do
+			task.wait(60)
+			local ok, err = pcall(refreshLabels)
+			if not ok then
+				warn("[ExhibitService] 名札のエラー:", err)
+			end
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastUse[player] = nil
 		local index = slotOf(player)
