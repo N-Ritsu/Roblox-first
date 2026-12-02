@@ -11,6 +11,7 @@ local Season = require(Shared:WaitForChild("Season"))
 local ItemBuilder = require(Shared:WaitForChild("ItemBuilder"))
 local Goals = require(Shared:WaitForChild("Goals"))
 local Net = require(Shared:WaitForChild("Net"))
+local ShopUpgrades = require(Shared:WaitForChild("ShopUpgrades"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
 local ShopService = require(script.Parent:WaitForChild("ShopService"))
@@ -711,6 +712,9 @@ function CustomerService.Start()
 							if Season.IsActive("hatsuuri") then
 								speed *= CustomerService.HatsuuriSpeed
 							end
+							-- 店先の飾りがあると少しだけ多く来る
+							local ownerProfile = DataService.Get(owner)
+							speed *= ShopUpgrades.FrontBonus(ownerProfile and ownerProfile.interior.front)
 							nextSpawn[plot.index] = now + random:NextNumber(interval[1], interval[2]) / speed
 							active[plot.index] = (active[plot.index] or 0) + 1
 							task.spawn(function()
