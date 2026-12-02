@@ -267,10 +267,17 @@ function SeasonService.Start()
 	local Players = game:GetService("Players")
 	local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
 	local noticeEvent = Net.Event("Notice")
+	-- 飾りづくりが失敗しても、お知らせと1分ごとの判定は動くようにする
 	local wasActive = Season.IsActive("winter")
-	setDecor(wasActive)
+	local okDecor, errDecor = pcall(setDecor, wasActive)
+	if not okDecor then
+		warn("[SeasonService] 冬の飾りの作成に失敗:", errDecor)
+	end
 	local wasNewYear = Season.IsActive("newyear")
-	setNewYear(wasNewYear)
+	local okNewYear, errNewYear = pcall(setNewYear, wasNewYear)
+	if not okNewYear then
+		warn("[SeasonService] お正月の飾りの作成に失敗:", errNewYear)
+	end
 	-- 入ってきた人に、開催中なら一度だけ知らせる（ほかのお知らせと重ならないよう少し待つ）
 	Players.PlayerAdded:Connect(function(player)
 		task.delay(20, function()
