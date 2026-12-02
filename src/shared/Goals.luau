@@ -73,6 +73,10 @@ Goals.List = {
 	{ id = "featured1", text = "屋根の上に看板商品を飾る", target = 1, reward = 30, progress = function(p)
 		return if p.featured and p.featured ~= "" and p.designs[p.featured] then 1 else 0
 	end },
+	{ id = "front1", text = "店先の飾りを置く（「お店」画面）", target = 1, reward = 30, progress = function(p)
+		local front = p.interior and p.interior.front
+		return if type(front) == "string" and front ~= "None" then 1 else 0
+	end },
 	{ id = "orders20", text = "お客さんの注文を20回かなえる", target = 20, reward = 400, progress = function(p)
 		return p.ordersDone or 0
 	end },
