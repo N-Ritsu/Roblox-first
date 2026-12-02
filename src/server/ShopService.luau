@@ -12,6 +12,7 @@ local Catalog = require(Shared:WaitForChild("Catalog"))
 local ShopUpgrades = require(Shared:WaitForChild("ShopUpgrades"))
 local Net = require(Shared:WaitForChild("Net"))
 local Season = require(Shared:WaitForChild("Season"))
+local Missions = require(Shared:WaitForChild("Missions"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
 local Build = require(script.Parent:WaitForChild("Build"))
@@ -110,6 +111,7 @@ local function clearDisplays(plot: PlotService.Plot)
 	plot.model:SetAttribute("OnSale", nil)
 	plot.model:SetAttribute("Stars", nil)
 	plot.model:SetAttribute("Featured", nil)
+	plot.model:SetAttribute("MissionsDoneDay", nil)
 	for slot = 1, ShopService.SlotCount do
 		setPromptText(plot, slot, nil)
 	end
@@ -364,6 +366,7 @@ function ShopService.Render(player: Player)
 		end
 	end
 	plot.model:SetAttribute("OnSale", onSale)
+	plot.model:SetAttribute("MissionsDoneDay", Missions.AllDoneDay(profile)) -- 今日のおねがいを3つかなえた日（お店めぐりの一覧で✨。日付の比較はクライアント）
 	applyLayout(plot, profile.shelfSlots, profile.interior.wall, profile.interior.floor, profile.interior.awning, profile.interior.sign)
 	local best = bestSeller(profile)
 	updateSign(player)

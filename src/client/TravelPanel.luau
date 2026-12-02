@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SocialService = game:GetService("SocialService")
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
+local Missions = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Missions"))
 local UI = require(script.Parent:WaitForChild("UI"))
 local GiftPanel = require(script.Parent:WaitForChild("GiftPanel"))
 
@@ -70,6 +71,7 @@ local function render()
 		end
 	end)
 
+	local today = Missions.Day(workspace:GetServerTimeNow()) -- 今日のおねがいを3つかなえた店に✨
 	local plots = workspace:FindFirstChild("Plots")
 	local entries = {}
 	if plots then
@@ -85,6 +87,7 @@ local function render()
 						onSale = tonumber(plot:GetAttribute("OnSale")) or 0,
 						featured = plot:GetAttribute("Featured"),
 						top = plot:GetAttribute("TodayTop") == true,
+						sparkle = plot:GetAttribute("MissionsDoneDay") == today,
 					})
 				end
 			end
@@ -105,7 +108,7 @@ local function render()
 	end
 	for i, entry in entries do
 		local stars = string.rep("★", entry.stars) .. string.rep("☆", 5 - entry.stars)
-		local text = (if entry.top then "👑 " else "") .. ("%s のお店 %s ・ %s"):format(entry.name, stars, if entry.onSale > 0 then ("%d品 販売中"):format(entry.onSale) else "準備中")
+		local text = (if entry.top then "👑 " else "") .. ("%s%s のお店 %s ・ %s"):format(entry.name, if entry.sparkle then "✨" else "", stars, if entry.onSale > 0 then ("%d品 販売中"):format(entry.onSale) else "準備中")
 		local hasFeatured = type(entry.featured) == "string" and entry.featured ~= ""
 		if hasFeatured then
 			text ..= ("\n看板商品「%s」"):format(entry.featured)

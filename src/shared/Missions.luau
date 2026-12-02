@@ -87,6 +87,20 @@ function Missions.IsClaimed(profile: any, mission: Mission, day: number): boolea
 	return profile.missionDay == day and type(profile.missionClaimed) == "table" and profile.missionClaimed[mission.id] == true
 end
 
+-- 3つぜんぶ受け取った日（その日の分がそろっていなければ nil）。お店めぐりの✨に使う
+function Missions.AllDoneDay(profile: any): number?
+	local day = tonumber(profile.missionDay)
+	if not day or day <= 0 then
+		return nil
+	end
+	for _, mission in Missions.ForDay(day) do
+		if not Missions.IsClaimed(profile, mission, day) then
+			return nil
+		end
+	end
+	return day
+end
+
 -- 受け取れる数
 function Missions.ClaimableCount(profile: any, day: number): number
 	local n = 0

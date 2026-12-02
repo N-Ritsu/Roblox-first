@@ -8,6 +8,7 @@ local Goals = require(Shared:WaitForChild("Goals"))
 local Missions = require(Shared:WaitForChild("Missions"))
 local Net = require(Shared:WaitForChild("Net"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
+local PlotService = require(script.Parent:WaitForChild("PlotService"))
 
 local GoalService = {}
 
@@ -61,6 +62,10 @@ local function claimMission(player: Player, id: any): (boolean, string)
 	if all then
 		reward += Missions.AllBonusOn(day)
 		profile.missionAllDays = (tonumber(profile.missionAllDays) or 0) + 1 -- 目標用（全部そろうのは1日1回だけ）
+		local plot = PlotService.Get(player)
+		if plot then
+			plot.model:SetAttribute("MissionsDoneDay", day) -- お店めぐりの一覧で✨
+		end
 	end
 	DataService.AddCoins(player, reward)
 	return true, if all
