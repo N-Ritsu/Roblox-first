@@ -27,6 +27,7 @@ local lightRemote = Net.Function("SetHomeLight")
 local ShopUpgrades = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("ShopUpgrades"))
 local expandRemote = Net.Function("ExpandHome")
 local deleteRemote = Net.Function("DeleteDesign")
+local holdEvent = Net.Event("HoldItem")
 local discardArmed: string? = nil
 local publicButton: TextButton
 local lightButton: TextButton
@@ -203,11 +204,24 @@ local function render()
 		})
 		if design.boughtFrom then
 			-- 買った・もらったアイテムを手放す（2回押しで確定）
+			-- 同じ行に「手に持つ」（自分で作ったものは工房から持てる）
+			local row = Instance.new("Frame")
+			row.BackgroundTransparency = 1
+			row.Size = UDim2.new(1, -12, 0, 28)
+			row.LayoutOrder = 11 + i * 2
+			row.Parent = list
 			local armed = discardArmed == id
-			local discard = UI.Button(list, if armed then "本当に捨てる？（もう一度押す）" else ("「%s」を捨てる"):format(design.name), UI.Colors.Muted, {
-				Size = UDim2.new(1, -12, 0, 28),
-				LayoutOrder = 11 + i * 2,
+			local discard = UI.Button(row, if armed then "本当に捨てる？（もう一度押す）" else ("「%s」を捨てる"):format(design.name), UI.Colors.Muted, {
+				Size = UDim2.new(0.62, -3, 1, 0),
 			})
+			local hold = UI.Button(row, "手に持つ", Color3.fromRGB(240, 150, 80), {
+				Size = UDim2.new(0.38, -3, 1, 0),
+				Position = UDim2.new(0.62, 3, 0, 0),
+			})
+			hold.Activated:Connect(function()
+				holdEvent:FireServer(id)
+				toast("手に持ちました！ 画面下の持ち物から出し入れできます")
+			end)
 			discard.Activated:Connect(function()
 				if discardArmed ~= id then
 					discardArmed = id
