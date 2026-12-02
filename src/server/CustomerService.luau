@@ -62,7 +62,7 @@ local function makeCustomer(position: Vector3, rich: boolean, scale: number?, st
 		Name = "Body",
 		Size = Vector3.new(2.6, 1.9, 1.9),
 		CFrame = base * CFrame.new(0, 1.4, 0) * CFrame.Angles(0, 0, math.rad(90)),
-		Color = if style == "santa" then Color3.fromRGB(200, 30, 40) else SHIRTS[random:NextInteger(1, #SHIRTS)],
+		Color = if style == "santa" then Color3.fromRGB(200, 30, 40) elseif style == "valentine" then Color3.fromRGB(240, 120, 165) else SHIRTS[random:NextInteger(1, #SHIRTS)],
 		Shape = Enum.PartType.Cylinder,
 		CanCollide = false,
 	})
@@ -117,6 +117,26 @@ local function makeCustomer(position: Vector3, rich: boolean, scale: number?, st
 			Size = Vector3.new(0.7, 0.7, 0.7),
 			CFrame = base * CFrame.new(0, 5.7, 0),
 			Color = Color3.fromRGB(250, 250, 250),
+			Shape = Enum.PartType.Ball,
+			CanCollide = false,
+		})
+	elseif style == "valentine" then
+		-- バレンタインのお客さん：頭の上に赤いリボン（左右の箱と真ん中の玉）
+		for _, sign in { -1, 1 } do
+			Build.Part(model, {
+				Name = "Bow",
+				Size = Vector3.new(0.8, 0.6, 0.3),
+				CFrame = base * CFrame.new(0.45 * sign, 4.35, 0) * CFrame.Angles(0, 0, math.rad(-20 * sign)),
+				Color = Color3.fromRGB(220, 40, 80),
+				Material = Enum.Material.Fabric,
+				CanCollide = false,
+			})
+		end
+		Build.Part(model, {
+			Name = "BowKnot",
+			Size = Vector3.new(0.4, 0.4, 0.4),
+			CFrame = base * CFrame.new(0, 4.35, 0),
+			Color = Color3.fromRGB(220, 40, 80),
 			Shape = Enum.PartType.Ball,
 			CanCollide = false,
 		})
@@ -322,6 +342,9 @@ CustomerService.HatsuuriSpeed = 1.25 -- 初売り（1/1〜1/3）はお客さん�
 CustomerService.SantaChance = 0.05
 CustomerService.SantaBonus = 2
 CustomerService.WinterLineChance = 0.35
+-- バレンタインのお客さん（2/1〜2/14）。バレンタインの限定色を使った品が大好き
+CustomerService.ValentineChance = 0.08
+CustomerService.ValentineBonus = 1.8
 local NEW_YEAR_LINES = { "あけましておめでとう！", "お年玉で買い物に来たよ", "今年もよろしくね", "初売りはここかな？" }
 local WINTER_LINES = { "今日は寒いね〜", "雪がきれいだね！", "プレゼントを探しに来たよ", "もうすぐクリスマスだね", "あったかい物あるかな？" }
 
@@ -349,6 +372,11 @@ local function decide(design: any, price: number, preference: Preference?, rich:
 		willing *= CustomerService.SantaBonus
 		if price <= willing then
 			return true, "ホッホッホー！冬にぴったりの品だ！"
+		end
+	elseif kind == "valentine" and Catalog.UsesSeasonColor(design, "valentine") then
+		willing *= CustomerService.ValentineBonus
+		if price <= willing then
+			return true, "わぁ、バレンタインにぴったり！"
 		end
 	elseif kind == "collector" and #design.parts >= CustomerService.CollectorMinParts then
 		willing *= 1.6
@@ -398,6 +426,8 @@ local function visit(plot: PlotService.Plot, owner: Player, ctx: { model: Model?
 		else nil
 	if not kind and Season.IsActive("winter") and random:NextNumber() < CustomerService.SantaChance then
 		kind = "santa"
+	elseif not kind and Season.IsActive("valentine") and random:NextNumber() < CustomerService.ValentineChance then
+		kind = "valentine"
 	end
 	local customer = makeCustomer(start, rich, if kind == "child" then 0.7 else 1, kind)
 	ctx.model = customer.model
@@ -428,6 +458,9 @@ local function visit(plot: PlotService.Plot, owner: Player, ctx: { model: Model?
 		noticeEvent:FireClient(owner, if left > 0
 			then ("サンタさんが来た！ 冬の限定色の品が大好き（冬の目標まであと%d回）"):format(left)
 			else "サンタさんが来た！ 冬の限定色の品が大好き")
+	elseif kind == "valentine" then
+		say(customer, "バレンタインの贈り物を探しているの")
+		noticeEvent:FireClient(owner, "バレンタインのお客さんが来た！ チョコ・ハートピンクの品が大好き")
 	elseif preference then
 		say(customer, preference.text)
 	elseif Season.IsActive("newyear") and random:NextNumber() < CustomerService.WinterLineChance then

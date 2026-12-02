@@ -123,6 +123,10 @@ function ShopService.RecordSale(profile: any, designId: string, count: number)
 	if design and Catalog.UsesSeasonColor(design, "winter") then
 		profile.winterSold = (profile.winterSold or 0) + count
 	end
+	-- バレンタインの目標：バレンタインの限定色を使った品の売れた数
+	if design and Catalog.UsesSeasonColor(design, "valentine") then
+		profile.valentineSold = (profile.valentineSold or 0) + count
+	end
 end
 
 -- 一番売れているデザイン（3個以上売れていれば）
