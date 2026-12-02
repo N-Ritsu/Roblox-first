@@ -214,6 +214,17 @@ local Templates = {
 		},
 	},
 	{
+		name = "門松",
+		season = "newyear",
+		parts = {
+			p("Cylinder", "Brown", "Wood", { 2, 3, 3 }, { 0, -2, 0 }, UP),
+			p("Cylinder", "Yellow", "Plastic", { 0.5, 3.5, 3.5 }, { 0, -1.5, 0 }, UP),
+			p("Cylinder", "Green", "SmoothPlastic", { 4, 1, 1 }, { 0, 0, -0.5 }, UP),
+			p("Cylinder", "Green", "SmoothPlastic", { 3.5, 1, 1 }, { -0.5, -0.5, 0.5 }, UP),
+			p("Cylinder", "Green", "SmoothPlastic", { 3, 1, 1 }, { 0.5, -0.5, 0.5 }, UP),
+		},
+	},
+	{
 		name = "こま",
 		season = "newyear",
 		parts = {
