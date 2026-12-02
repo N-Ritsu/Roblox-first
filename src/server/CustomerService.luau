@@ -610,13 +610,37 @@ local function randomPlazaPoint(): Vector3
 	return Vector3.new(math.sin(angle) * radius, 0.4, math.cos(angle) * radius)
 end
 
+-- 作品コーナーに作品が飾られていれば、ときどきその前（外側）へ見に行く
+CustomerService.ExhibitVisitChance = 0.35
+local EXHIBIT_LINES = { "すてき！", "だれが作ったんだろう？", "わぁ、かわいい！", "これ、ほしいな", "よくできてるね", "まねして作りたい！" }
+local function exhibitSpot(): (Vector3?, Vector3?)
+	local folder = workspace:FindFirstChild("Exhibits")
+	if not folder or random:NextNumber() >= CustomerService.ExhibitVisitChance then
+		return nil, nil
+	end
+	local occupied = {}
+	for _, child in folder:GetChildren() do
+		if child:IsA("BasePart") and child:GetAttribute("ExhibitIndex") and child:GetAttribute("OwnerUserId") then
+			table.insert(occupied, child)
+		end
+	end
+	if #occupied == 0 then
+		return nil, nil
+	end
+	local pedestal = occupied[random:NextInteger(1, #occupied)]
+	local flat = Vector3.new(pedestal.Position.X, 0, pedestal.Position.Z)
+	local outward = if flat.Magnitude > 0 then flat.Unit else Vector3.new(0, 0, 1)
+	return flat + outward * 3 + Vector3.new(0, 0.4, 0), -outward
+end
+
 local function passerby()
 	local always = function()
 		return true
 	end
 	local walker = makeCustomer(randomPlazaPoint(), false)
 	while true do
-		local target = randomPlazaPoint()
+		local spot, look = exhibitSpot()
+		local target = spot or randomPlazaPoint()
 		-- 噴水を突っ切らないよう、円周に沿って45°ずつ歩く（どの区間も中心から約13以上離れる）
 		local from = walker.position
 		local a0 = math.atan2(from.X, from.Z)
@@ -628,6 +652,14 @@ local function passerby()
 			walkTo(walker, Vector3.new(math.sin(a) * 14, 0.4, math.cos(a) * 14), always)
 		end
 		walkTo(walker, target, always)
+		if spot and look then
+			-- 作品の方を向いて、ひとこと
+			walker.facing = look
+			place(walker, 0)
+			say(walker, EXHIBIT_LINES[random:NextInteger(1, #EXHIBIT_LINES)])
+			task.wait(random:NextNumber(3, 5))
+			say(walker, nil)
+		end
 		task.wait(random:NextNumber(2, 6))
 	end
 end
