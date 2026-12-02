@@ -9,6 +9,7 @@ local Catalog = require(Shared:WaitForChild("Catalog"))
 local Theme = require(Shared:WaitForChild("Theme"))
 local Season = require(Shared:WaitForChild("Season"))
 local ItemBuilder = require(Shared:WaitForChild("ItemBuilder"))
+local Goals = require(Shared:WaitForChild("Goals"))
 local Net = require(Shared:WaitForChild("Net"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
@@ -419,7 +420,13 @@ local function visit(plot: PlotService.Plot, owner: Player, ctx: { model: Model?
 		say(customer, ("部品が%d個以上の凝った品を探しています"):format(CustomerService.CollectorMinParts))
 	elseif kind == "santa" then
 		say(customer, "ホッホッホー！冬の色の品はあるかな？")
-		noticeEvent:FireClient(owner, "サンタさんが来た！ 冬の限定色の品が大好き")
+		-- 冬の目標「サンタさんに3回売る」がまだなら、あと何回かを添える
+		local ownerProfile = DataService.Get(owner)
+		local santaGoal = Goals.ById["santa3"]
+		local left = if ownerProfile and santaGoal then santaGoal.target - (ownerProfile.santaSold or 0) else 0
+		noticeEvent:FireClient(owner, if left > 0
+			then ("サンタさんが来た！ 冬の限定色の品が大好き（冬の目標まであと%d回）"):format(left)
+			else "サンタさんが来た！ 冬の限定色の品が大好き")
 	elseif preference then
 		say(customer, preference.text)
 	elseif Season.IsActive("newyear") and random:NextNumber() < CustomerService.WinterLineChance then
