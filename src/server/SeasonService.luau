@@ -7,6 +7,7 @@ local Season = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Se
 local Build = require(script.Parent:WaitForChild("Build"))
 local WorldService = require(script.Parent:WaitForChild("WorldService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
+local DataService = require(script.Parent:WaitForChild("DataService"))
 
 local SeasonService = {}
 
@@ -123,6 +124,23 @@ local function buildExtras(parent: Instance, position: Vector3)
 		Build.Part(extras, { Name = "Ribbon", Size = Vector3.new(size + 0.05, size + 0.05, 0.25), CFrame = cf, Color = Color3.fromRGB(250, 250, 250), Material = Enum.Material.SmoothPlastic, CanCollide = false })
 		Build.Part(extras, { Name = "Ribbon", Size = Vector3.new(0.25, size + 0.05, size + 0.05), CFrame = cf, Color = Color3.fromRGB(250, 250, 250), Material = Enum.Material.SmoothPlastic, CanCollide = false })
 	end
+	-- プレゼントを開ける場所（見えない箱。1日1回コインがもらえる）
+	local giftSpot = Build.Part(extras, { Name = "GiftSpot", Size = Vector3.new(4, 2, 4), CFrame = CFrame.new(position + Vector3.new(0, 1, 0)), Transparency = 1, CanCollide = false })
+	giftSpot.CanQuery = false
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "WinterGiftPrompt"
+	prompt.ActionText = "プレゼントを開ける"
+	prompt.ObjectText = "ツリーの下（1日1回）"
+	prompt.HoldDuration = 0.5
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = giftSpot
+	prompt.Triggered:Connect(function(player)
+		local ok, err = pcall(SeasonService.OpenGift, player)
+		if not ok then
+			warn("[SeasonService] プレゼントのエラー:", err)
+		end
+	end)
 	extras.Parent = parent
 end
 
@@ -307,7 +325,36 @@ local function stopTwinkle()
 	end
 end
 
-local WINTER_NOTE = "冬のイベント開催中（1/7まで）！ 部品の限定色と、サンタさんのお客さんが来るよ"
+-- 広場のツリーの下のプレゼント（冬の間、日本時間で1日1回）
+SeasonService.GiftMin = 20
+SeasonService.GiftMax = 60
+local giftRandom = Random.new()
+local function notice(player: Player, text: string)
+	local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
+	local event = Net.Event("Notice")
+	event:FireClient(player, text)
+end
+
+function SeasonService.OpenGift(player: Player)
+	if not Season.IsActive("winter") then
+		return
+	end
+	local profile = DataService.Get(player)
+	if not profile then
+		return
+	end
+	local day = math.floor((os.time() + 9 * 3600) / 86400) -- 日本時間の通し日数
+	if (tonumber(profile.winterGiftDay) or 0) >= day then
+		notice(player, "今日のプレゼントはもう開けたよ。また明日！")
+		return
+	end
+	profile.winterGiftDay = day
+	local amount = giftRandom:NextInteger(SeasonService.GiftMin, SeasonService.GiftMax)
+	DataService.AddCoins(player, amount)
+	notice(player, ("🎁 プレゼントの中に %d コイン！ また明日も開けられるよ"):format(amount))
+end
+
+local WINTER_NOTE = "冬のイベント開催中（1/7まで）！ 部品の限定色、サンタさんのお客さん、広場のツリーの下のプレゼント（1日1回）"
 
 function SeasonService.Start()
 	local Players = game:GetService("Players")

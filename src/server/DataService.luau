@@ -42,6 +42,7 @@ export type Profile = {
 	ordersDone: number, -- 達成したお客さんの注文の数
 	winterSold: number, -- 冬の限定色を使った品が売れた数
 	santaSold: number, -- サンタさんのお客さんに売れた数
+	winterGiftDay: number, -- 広場のツリーの下のプレゼントを最後に開けた日（日本時間の通し日数）
 	today: { day: number, sold: number, earned: number, orders: number }, -- 今日（日本時間）の成績
 	lastDaily: number,
 	dailyStreak: number,
@@ -103,6 +104,7 @@ local function defaultProfile(): Profile
 		ordersDone = 0,
 		winterSold = 0,
 		santaSold = 0,
+		winterGiftDay = 0,
 		today = { day = 0, sold = 0, earned = 0, orders = 0 },
 		lastDaily = 0,
 		dailyStreak = 0,
