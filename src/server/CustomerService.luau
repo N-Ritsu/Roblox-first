@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Catalog = require(Shared:WaitForChild("Catalog"))
@@ -648,6 +649,33 @@ local function exhibitSpot(): (Vector3?, Vector3?)
 	return flat + outward * 3 + Vector3.new(0, 0.4, 0), -outward
 end
 
+-- 作品を手に持って近くにいる人（いなければ nil）。同じ人には HeldNoticeCooldown 秒あける
+CustomerService.HeldNoticeRange = 14
+CustomerService.HeldNoticeCooldown = 30
+local HELD_LINES = { "それ、すてきだね！", "それ、どこで買えるの？", "手作りなの？ いいなぁ", "かわいい！ 見せて見せて", "わたしもそういうのほしい！" }
+local lastHeldNotice: { [Player]: number } = {}
+local function nearbyHolder(position: Vector3): (Player?, Vector3?)
+	local now = os.clock()
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") and now - (lastHeldNotice[player] or -math.huge) >= CustomerService.HeldNoticeCooldown then
+			local holding = false
+			for _, child in (character :: Model):GetChildren() do
+				if child:IsA("Tool") and child:GetAttribute("HeldItem") then
+					holding = true
+					break
+				end
+			end
+			if holding and (root.Position - position).Magnitude <= CustomerService.HeldNoticeRange then
+				lastHeldNotice[player] = now
+				return player, root.Position
+			end
+		end
+	end
+	return nil, nil
+end
+
 local function passerby()
 	local always = function()
 		return true
@@ -675,6 +703,15 @@ local function passerby()
 			task.wait(random:NextNumber(3, 5))
 			say(walker, nil)
 		end
+		-- 作品を手に持った人が近くにいれば、そちらを向いてひとこと
+		local holder, holderPosition = nearbyHolder(walker.position)
+		if holder and holderPosition then
+			walker.facing = holderPosition - walker.position
+			place(walker, 0)
+			say(walker, HELD_LINES[random:NextInteger(1, #HELD_LINES)])
+			task.wait(3)
+			say(walker, nil)
+		end
 		task.wait(random:NextNumber(2, 6))
 	end
 end
@@ -694,6 +731,9 @@ local function hasStockedShelf(owner: Player): boolean
 end
 
 function CustomerService.Start()
+	Players.PlayerRemoving:Connect(function(player)
+		lastHeldNotice[player] = nil
+	end)
 	folder = Instance.new("Folder")
 	folder.Name = "Customers"
 	folder.Parent = workspace
