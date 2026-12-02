@@ -11,6 +11,7 @@ local ItemBuilder = require(Shared:WaitForChild("ItemBuilder"))
 local Catalog = require(Shared:WaitForChild("Catalog"))
 local ShopUpgrades = require(Shared:WaitForChild("ShopUpgrades"))
 local Net = require(Shared:WaitForChild("Net"))
+local Season = require(Shared:WaitForChild("Season"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
 local Build = require(script.Parent:WaitForChild("Build"))
@@ -264,6 +265,34 @@ ShopService.FeaturedSize = 6
 ShopService.FeaturedOffset = CFrame.new(0, 14.5, 7) -- 屋根の上（看板の後ろ）。区画ローカル
 
 -- 店主の棚の表示を作り直す
+-- 冬の間、店の前（立て看板の反対側、入口の右）に置ける雪だるま。マフラーはひさしの色
+ShopService.SnowmanOffset = CFrame.new(9, 0.6, -7.5) -- 歩道の上面。顔（-Z）は通りの方を向く
+local function buildSnowman(plot: PlotService.Plot, parent: Instance)
+	local model = Instance.new("Model")
+	model.Name = "ShopSnowman"
+	local base = plot.origin * ShopService.SnowmanOffset
+	local snow = Color3.fromRGB(250, 252, 255)
+	local scarfColor = Color3.fromRGB(200, 40, 50)
+	local awning = plot.model:FindFirstChild("AwningColor")
+	if awning and awning:IsA("BasePart") then
+		scarfColor = awning.Color
+	end
+	Build.Part(model, { Name = "SnowBody", Size = Vector3.new(3, 3, 3), CFrame = base * CFrame.new(0, 1.4, 0), Color = snow, Material = Enum.Material.Snow, Shape = Enum.PartType.Ball })
+	Build.Part(model, { Name = "SnowHead", Size = Vector3.new(2, 2, 2), CFrame = base * CFrame.new(0, 3.6, 0), Color = snow, Material = Enum.Material.Snow, Shape = Enum.PartType.Ball, CanCollide = false })
+	for _, x in { -0.35, 0.35 } do
+		Build.Part(model, { Name = "Eye", Size = Vector3.new(0.26, 0.26, 0.26), CFrame = base * CFrame.new(x, 3.85, -0.9), Color = Color3.fromRGB(30, 30, 35), Shape = Enum.PartType.Ball, CanCollide = false })
+	end
+	Build.Part(model, { Name = "Nose", Size = Vector3.new(0.7, 0.26, 0.26), CFrame = base * CFrame.new(0, 3.6, -1.2) * CFrame.Angles(0, math.rad(90), 0), Color = Color3.fromRGB(245, 140, 40), Shape = Enum.PartType.Cylinder, CanCollide = false })
+	Build.Part(model, { Name = "Scarf", Size = Vector3.new(0.45, 2, 2), CFrame = base * CFrame.new(0, 2.65, 0) * CFrame.Angles(0, 0, math.rad(90)), Color = scarfColor, Material = Enum.Material.Fabric, Shape = Enum.PartType.Cylinder, CanCollide = false })
+	-- バケツの帽子
+	Build.Part(model, { Name = "Hat", Size = Vector3.new(0.9, 1.2, 1.2), CFrame = base * CFrame.new(0, 4.85, 0) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(70, 120, 200), Material = Enum.Material.Metal, Shape = Enum.PartType.Cylinder, CanCollide = false })
+	-- 木の枝の腕
+	for _, sign in { -1, 1 } do
+		Build.Part(model, { Name = "Arm", Size = Vector3.new(1.8, 0.15, 0.15), CFrame = base * CFrame.new(1.9 * sign, 1.9, 0) * CFrame.Angles(0, 0, math.rad(25 * sign)), Color = Color3.fromRGB(110, 75, 45), Material = Enum.Material.Wood, CanCollide = false })
+	end
+	model.Parent = parent
+end
+
 function ShopService.Render(player: Player)
 	local plot = PlotService.Get(player)
 	local profile = DataService.Get(player)
@@ -292,6 +321,9 @@ function ShopService.Render(player: Player)
 		item.Name = "Featured"
 		item:PivotTo(plot.origin * ShopService.FeaturedOffset)
 		item.Parent = folder
+	end
+	if profile.shopSnowman and Season.IsActive("winter") then
+		buildSnowman(plot, folder)
 	end
 	for slot = 1, math.min(ShopService.SlotCount, profile.shelfSlots) do
 		local shelf = profile.shelves[tostring(slot)]
@@ -777,6 +809,36 @@ local function setFeatured(player: Player, designId: any): (boolean, string)
 	return true, ("「%s」を屋根の上に飾りました！"):format(design.name)
 end
 
+local lastSnowman: { [Player]: number } = {}
+local function setSnowman(player: Player, on: any): (boolean, string)
+	local now = os.clock()
+	if lastSnowman[player] and now - lastSnowman[player] < 1 then
+		return false, "少し待ってからどうぞ"
+	end
+	lastSnowman[player] = now
+	local profile = DataService.Get(player)
+	if not profile or type(on) ~= "boolean" then
+		return false, "設定できませんでした"
+	end
+	if on and not Season.IsActive("winter") then
+		return false, "雪だるまは冬の間だけ置けます"
+	end
+	profile.shopSnowman = on
+	DataService.Changed(player)
+	ShopService.Render(player)
+	return true, if on then "お店の前に雪だるまを置きました！" else "雪だるまを片付けました"
+end
+
+-- 季節が変わったときなどに、全員の店を描き直す
+function ShopService.RenderAll()
+	for _, player in Players:GetPlayers() do
+		local ok, err = pcall(ShopService.Render, player)
+		if not ok then
+			warn("[ShopService] 描き直しのエラー:", err)
+		end
+	end
+end
+
 local function wrap(name: string, fn: (...any) -> (boolean, string))
 	Net.Function(name).OnServerInvoke = function(player, ...)
 		local ok, a, b = pcall(fn, player, ...)
@@ -798,8 +860,10 @@ function ShopService.Start()
 	wrap("BuyFlyer", buyFlyer)
 	wrap("SendGift", gift)
 	wrap("SetFeatured", setFeatured)
+	wrap("SetSnowman", setSnowman)
 	game:GetService("Players").PlayerRemoving:Connect(function(player)
 		lastFeatured[player] = nil
+		lastSnowman[player] = nil
 	end)
 
 	-- 棚にプロンプトをつける（店主だけが使える。判定はクライアント表示とサーバー処理の両方）

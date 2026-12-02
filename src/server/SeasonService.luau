@@ -8,6 +8,7 @@ local Build = require(script.Parent:WaitForChild("Build"))
 local WorldService = require(script.Parent:WaitForChild("WorldService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
+local ShopService = require(script.Parent:WaitForChild("ShopService"))
 
 local SeasonService = {}
 
@@ -492,7 +493,7 @@ function SeasonService.OpenGift(player: Player)
 	notice(player, ("🎁 プレゼントの中に %d コイン！ また明日も開けられるよ"):format(amount))
 end
 
-local WINTER_NOTE = "冬のイベント開催中（1/7まで）！ 部品の限定色、サンタさんのお客さん、広場のツリーの下のプレゼント（1日1回）"
+local WINTER_NOTE = "冬のイベント開催中（1/7まで）！ 部品の限定色、サンタさんのお客さん、広場のツリーの下のプレゼント（1日1回）、「お店」画面から店の前に雪だるま"
 
 function SeasonService.Start()
 	local Players = game:GetService("Players")
@@ -609,6 +610,7 @@ function SeasonService.Start()
 				if active ~= wasActive then
 					wasActive = active
 					setDecor(active)
+					ShopService.RenderAll() -- 店の前の雪だるまの出し入れ
 					if active then
 						noticeEvent:FireAllClients("冬のイベントが始まりました！ 広場に雪とツリー、部品に限定色が登場")
 					else

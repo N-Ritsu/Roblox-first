@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local ShopUpgrades = require(Shared:WaitForChild("ShopUpgrades"))
+local Season = require(Shared:WaitForChild("Season"))
 local State = require(script.Parent:WaitForChild("State"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
@@ -19,6 +20,7 @@ local interiorRemote = Net.Function("SetInterior")
 local featuredRemote = Net.Function("SetFeatured")
 local sloganRemote = Net.Function("SetSlogan")
 local flyerRemote = Net.Function("BuyFlyer")
+local snowmanRemote = Net.Function("SetSnowman")
 local flyerEnds = 0
 local shopLog: { string } = {}
 local render: () -> ()
@@ -127,6 +129,18 @@ render = function()
 			invoke(flyerRemote)
 		end
 	end)
+
+	-- 冬の間だけ：店の前の雪だるま（無料、置く・片付けるを切り替え）
+	if Season.IsActive("winter") then
+		local on = profile.shopSnowman == true
+		local snowman = UI.Button(content, if on then "⛄ 店の前の雪だるまを片付ける" else "⛄ 店の前に雪だるまを置く（冬の間・無料）", if on then UI.Colors.Muted else Color3.fromRGB(110, 170, 230), {
+			Size = UDim2.new(1, -12, 0, 42),
+			LayoutOrder = 4,
+		})
+		snowman.Activated:Connect(function()
+			invoke(snowmanRemote, not on)
+		end)
+	end
 
 	-- 屋根の上の看板商品（自分で作ったデザインから）
 	heading("屋根の上の看板商品（無料）", 90)
