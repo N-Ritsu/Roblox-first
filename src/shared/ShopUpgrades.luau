@@ -60,6 +60,7 @@ ShopUpgrades.FrontDecors = {
 	{ id = "Plant", name = "植木鉢", color = Color3.fromRGB(90, 170, 90), price = 0, bonus = 1.03, lines = { "緑があるといいね", "かわいい植木鉢！" } },
 	{ id = "Flowers", name = "花のプランター", color = Color3.fromRGB(240, 130, 170), price = 60, bonus = 1.05, lines = { "すてきなお花！", "いいにおいがしそう" } },
 	{ id = "Lantern", name = "ランタン", color = Color3.fromRGB(250, 200, 110), price = 100, bonus = 1.06, lines = { "あったかい灯りだね", "おしゃれなランタン！" } },
+	{ id = "Chochin", name = "ちょうちん", color = Color3.fromRGB(210, 60, 50), price = 120, bonus = 1.07, lines = { "ちょうちん、いいね！", "お祭りみたい！" } },
 	{ id = "Topiary", name = "まるい植木", color = Color3.fromRGB(60, 140, 80), price = 150, bonus = 1.08, lines = { "まるい木、かわいい！", "おしゃれなお店だね" } },
 } :: { any }
 

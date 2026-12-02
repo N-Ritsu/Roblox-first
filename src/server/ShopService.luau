@@ -335,6 +335,21 @@ local function buildFrontDecor(plot: PlotService.Plot, parent: Instance, id: str
 			light.Brightness = 1
 			light.Color = Color3.fromRGB(255, 205, 140)
 			light.Parent = glow
+		elseif id == "Chochin" then
+			-- 木の柱の上に、赤い紙のちょうちん（上下に黒いふち）。いつもほんのり灯る
+			Build.Part(model, { Name = "Post", Size = Vector3.new(2.7, 0.3, 0.3), CFrame = base * CFrame.new(0, 1.35, 0) * up, Color = Color3.fromRGB(95, 65, 40), Material = Enum.Material.Wood, Shape = Enum.PartType.Cylinder })
+			local paper = Build.Part(model, { Name = "ChochinPaper", Size = Vector3.new(1.2, 1, 1), CFrame = base * CFrame.new(0, 3.3, 0) * up, Color = Color3.fromRGB(215, 55, 45), Material = Enum.Material.Neon, Shape = Enum.PartType.Cylinder, CanCollide = false })
+			for _, y in { 2.66, 3.94 } do
+				Build.Part(model, { Name = "ChochinRim", Size = Vector3.new(0.12, 0.8, 0.8), CFrame = base * CFrame.new(0, y, 0) * up, Color = Color3.fromRGB(30, 25, 25), Material = Enum.Material.SmoothPlastic, Shape = Enum.PartType.Cylinder, CanCollide = false })
+			end
+			if winter then
+				Build.Part(model, { Name = "Snow", Size = Vector3.new(0.12, 0.75, 0.75), CFrame = base * CFrame.new(0, 4.06, 0) * up, Color = snow, Material = Enum.Material.Snow, Shape = Enum.PartType.Cylinder, CanCollide = false })
+			end
+			local light = Instance.new("PointLight")
+			light.Range = 9
+			light.Brightness = 0.8
+			light.Color = Color3.fromRGB(255, 140, 110)
+			light.Parent = paper
 		elseif id == "Topiary" then
 			Build.Part(model, { Name = "Pot", Size = Vector3.new(1, 1.2, 1.2), CFrame = base * CFrame.new(0, 0.5, 0) * up, Color = Color3.fromRGB(235, 235, 230), Material = Enum.Material.Marble, Shape = Enum.PartType.Cylinder })
 			Build.Part(model, { Name = "Trunk", Size = Vector3.new(1.4, 0.2, 0.2), CFrame = base * CFrame.new(0, 1.6, 0) * up, Color = Color3.fromRGB(110, 75, 45), Material = Enum.Material.Wood, Shape = Enum.PartType.Cylinder, CanCollide = false })
