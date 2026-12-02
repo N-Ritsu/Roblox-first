@@ -188,6 +188,30 @@ local Templates = {
 			p("Cylinder", "Brown", "Wood", { 1.5, 0.5, 0.5 }, { 0, 1, 0 }, UP),
 		},
 	},
+	{
+		-- ひし形（よこ45°→たて90°で正面の面の中で45°回した箱）の上の2辺に球をのせたハート
+		name = "ハート",
+		needs = { colors = { "HeartPink" } },
+		season = "valentine",
+		parts = {
+			p("Block", "HeartPink", "SmoothPlastic", { 2.5, 1, 2.5 }, { 0, 0, 0 }, { 2, 1 }),
+			p("Ball", "HeartPink", "SmoothPlastic", { 2.5, 2.5, 2.5 }, { -1, 1, 0 }),
+			p("Ball", "HeartPink", "SmoothPlastic", { 2.5, 2.5, 2.5 }, { 1, 1, 0 }),
+		},
+	},
+	{
+		name = "チョコの箱",
+		needs = { colors = { "Choco", "HeartPink" } },
+		season = "valentine",
+		parts = {
+			p("Block", "HeartPink", "SmoothPlastic", { 4, 1, 3 }, { 0, -0.5, 0 }),
+			p("Block", "Choco", "SmoothPlastic", { 1, 0.5, 1 }, { -1, 0.5, -0.5 }),
+			p("Block", "Choco", "SmoothPlastic", { 1, 0.5, 1 }, { 0.5, 0.5, -0.5 }),
+			p("Ball", "Choco", "SmoothPlastic", { 1, 1, 1 }, { -0.5, 0.5, 0.5 }),
+			p("Ball", "Choco", "SmoothPlastic", { 1, 1, 1 }, { 1, 0.5, 0.5 }),
+			p("Block", "White", "SmoothPlastic", { 4, 0.5, 0.5 }, { 0, 0, -1.5 }),
+		},
+	},
 }
 
 return Templates

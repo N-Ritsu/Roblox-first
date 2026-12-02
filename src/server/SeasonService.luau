@@ -439,6 +439,8 @@ function SeasonService.Start()
 					else "あけましておめでとう！ 広場に門松が立っています（冬のイベントも1/7まで）")
 			elseif player.Parent and Season.IsActive("winter") then
 				noticeEvent:FireClient(player, WINTER_NOTE)
+			elseif player.Parent and Season.IsActive("valentine") then
+				noticeEvent:FireClient(player, "バレンタイン（2/14まで）！ 部品に限定色「チョコ」「ハートピンク」、工房に見本も")
 			end
 		end)
 	end)

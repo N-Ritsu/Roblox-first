@@ -40,6 +40,8 @@ Catalog.Colors = {
 	{ id = "SnowWhite", name = "雪白", color = Color3.fromRGB(248, 252, 255), unlockPrice = 150, value = 1.4, season = "winter" },
 	{ id = "Holly", name = "ヒイラギ緑", color = Color3.fromRGB(30, 115, 60), unlockPrice = 150, value = 1.4, season = "winter" },
 	{ id = "Berry", name = "ヒイラギ赤", color = Color3.fromRGB(185, 25, 45), unlockPrice = 150, value = 1.4, season = "winter" },
+	{ id = "Choco", name = "チョコ", color = Color3.fromRGB(95, 55, 35), unlockPrice = 150, value = 1.4, season = "valentine" },
+	{ id = "HeartPink", name = "ハートピンク", color = Color3.fromRGB(240, 85, 140), unlockPrice = 150, value = 1.4, season = "valentine" },
 } :: { ColorEntry }
 
 Catalog.Materials = {
