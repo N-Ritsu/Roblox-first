@@ -63,6 +63,17 @@ local function clear(index: number)
 	setLabel(index, "")
 end
 
+-- 名札の文字（いいねがあれば数も）
+local function tagText(player: Player, design: any, designId: string): string
+	local likers = likedBy[("%d:%s"):format(player.UserId, designId)]
+	local count = 0
+	for _ in likers or {} do
+		count += 1
+	end
+	local text = ("%sさんの「%s」"):format(player.DisplayName, design.name) -- 名前は保存時にフィルター済み
+	return if count > 0 then ("%s ♥%d"):format(text, count) else text
+end
+
 local function place(index: number, player: Player, design: any, designId: string)
 	clear(index)
 	local pedestal = pedestals[index]
@@ -76,7 +87,7 @@ local function place(index: number, player: Player, design: any, designId: strin
 	if prompt and prompt:IsA("ProximityPrompt") then
 		prompt.ObjectText = ("%s さんの作品"):format(player.DisplayName)
 	end
-	setLabel(index, ("%sさんの「%s」"):format(player.DisplayName, design.name)) -- 名前は保存時にフィルター済み
+	setLabel(index, tagText(player, design, designId))
 end
 
 -- 飾る（designId が nil なら片付ける）
@@ -142,6 +153,9 @@ function ExhibitService.Like(liker: Player, index: number)
 	profile.exhibitLikes = (profile.exhibitLikes or 0) + 1
 	DataService.Changed(slot.player)
 	local design = profile.designs[slot.designId]
+	if design then
+		setLabel(index, tagText(slot.player, design, slot.designId))
+	end
 	noticeEvent:FireClient(liker, "いいねしました！")
 	noticeEvent:FireClient(slot.player, ("%s さんが作品コーナーの「%s」にいいねしてくれた！"):format(liker.DisplayName, if design then design.name else "作品"))
 end
