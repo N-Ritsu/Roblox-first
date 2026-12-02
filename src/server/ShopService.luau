@@ -264,7 +264,6 @@ end
 ShopService.FeaturedSize = 6
 ShopService.FeaturedOffset = CFrame.new(0, 14.5, 7) -- 屋根の上（看板の後ろ）。区画ローカル
 
--- 店主の棚の表示を作り直す
 -- 冬の間、店の前（立て看板の反対側、入口の右）に置ける雪だるま。マフラーはひさしの色
 ShopService.SnowmanOffset = CFrame.new(9, 0.6, -7.5) -- 歩道の上面。顔（-Z）は通りの方を向く
 local function buildSnowman(plot: PlotService.Plot, parent: Instance)
@@ -347,6 +346,7 @@ local function buildFrontDecor(plot: PlotService.Plot, parent: Instance, id: str
 	model.Parent = parent
 end
 
+-- 店主の棚の表示を作り直す
 function ShopService.Render(player: Player)
 	local plot = PlotService.Get(player)
 	local profile = DataService.Get(player)
