@@ -70,12 +70,41 @@ local function watchPlot(plot: Instance)
 	refresh()
 end
 
+-- 広場のツリーの下のプレゼント：今日もう開けていたらプロンプトを隠す
+local function watchWinterGift()
+	local State = require(script.Parent:WaitForChild("State"))
+	local function refresh()
+		local decor = workspace:FindFirstChild("WinterDecor")
+		local prompt = decor and decor:FindFirstChild("WinterGiftPrompt", true)
+		if not prompt or not prompt:IsA("ProximityPrompt") then
+			return
+		end
+		local profile = State.profile
+		local day = math.floor((workspace:GetServerTimeNow() + 9 * 3600) / 86400) -- 日本時間の通し日数
+		prompt.Enabled = not (profile and (tonumber(profile.winterGiftDay) or 0) >= day)
+	end
+	State.Changed:Connect(refresh)
+	workspace.DescendantAdded:Connect(function(descendant)
+		if descendant.Name == "WinterGiftPrompt" then
+			task.defer(refresh)
+		end
+	end)
+	-- 日付が変わったら また出す
+	task.spawn(function()
+		while true do
+			refresh()
+			task.wait(30)
+		end
+	end)
+end
+
 function Prompts.Start()
 	local plots = workspace:WaitForChild("Plots")
 	for _, plot in plots:GetChildren() do
 		watchPlot(plot)
 	end
 	plots.ChildAdded:Connect(watchPlot)
+	task.spawn(watchWinterGift)
 end
 
 return Prompts
