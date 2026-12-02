@@ -1,6 +1,6 @@
 -- ゲーム全体の設定値
 local Config = {
-	Version = "0.94.0",
+	Version = "0.94.1",
 
 	-- セーブデータ
 	DataStoreName = "PlayerData_v1",

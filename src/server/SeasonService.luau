@@ -543,6 +543,8 @@ function SeasonService.Start()
 					setValentine(valentine)
 					if valentine then
 						noticeEvent:FireAllClients("バレンタインが始まりました！ 部品に限定色「チョコ」「ハートピンク」、広場に大きなハート")
+					else
+						noticeEvent:FireAllClients("バレンタインはおしまい。解放した限定色はこれからも使えるよ")
 					end
 				end
 				local active = Season.IsActive("winter")
@@ -551,6 +553,8 @@ function SeasonService.Start()
 					setDecor(active)
 					if active then
 						noticeEvent:FireAllClients("冬のイベントが始まりました！ 広場に雪とツリー、部品に限定色が登場")
+					else
+						noticeEvent:FireAllClients("冬のイベントはおしまい。解放した限定色はこれからも使えるよ")
 					end
 				end
 			end)
