@@ -30,7 +30,7 @@ local function removeHeld(player: Player)
 	end
 end
 
-local function makeTool(design: any): Tool
+local function makeTool(player: Player, design: any): Tool
 	local tool = Instance.new("Tool")
 	tool.Name = design.name
 	tool.ToolTip = "自分で作ったアイテム"
@@ -63,6 +63,31 @@ local function makeTool(design: any): Tool
 		end
 	end
 	model.Parent = tool
+	-- まわりの人に見えるよう、アイテムの上に小さな名札（名前はデザイン保存時にフィルター済み）
+	local tag = Instance.new("BillboardGui")
+	tag.Name = "HeldTag"
+	tag.Size = UDim2.new(0, 180, 0, 26)
+	tag.StudsOffset = Vector3.new(0, HoldService.ItemSize / 2 + 1, 0)
+	tag.MaxDistance = 45
+	tag.AlwaysOnTop = false
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundColor3 = Color3.fromRGB(255, 250, 235)
+	label.BackgroundTransparency = 0.15
+	label.TextColor3 = Color3.fromRGB(70, 55, 40)
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.Text = ("%sさんの「%s」"):format(player.DisplayName, design.name)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = label
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 6)
+	padding.PaddingRight = UDim.new(0, 6)
+	padding.Parent = label
+	label.Parent = tag
+	tag.Adornee = handle
+	tag.Parent = handle
 	return tool
 end
 
@@ -85,7 +110,7 @@ function HoldService.Hold(player: Player, designId: any)
 		return
 	end
 	removeHeld(player)
-	local tool = makeTool(design)
+	local tool = makeTool(player, design)
 	tool.Parent = backpack
 	-- すぐ手に持たせる
 	local character = player.Character
