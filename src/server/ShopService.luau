@@ -302,11 +302,16 @@ local function buildFrontDecor(plot: PlotService.Plot, parent: Instance, id: str
 	local model = Instance.new("Model")
 	model.Name = "FrontDecor"
 	local up = CFrame.Angles(0, 0, math.rad(90)) -- 円柱を縦に
+	local winter = Season.IsActive("winter") -- 冬は上に雪が積もる
+	local snow = Color3.fromRGB(248, 251, 255)
 	for _, offset in ShopService.FrontDecorOffsets do
 		local base = plot.origin * offset
 		if id == "Plant" then
 			Build.Part(model, { Name = "Pot", Size = Vector3.new(1.2, 1.3, 1.3), CFrame = base * CFrame.new(0, 0.6, 0) * up, Color = Color3.fromRGB(190, 105, 65), Material = Enum.Material.Slate, Shape = Enum.PartType.Cylinder })
 			Build.Part(model, { Name = "Leaves", Size = Vector3.new(1.7, 1.7, 1.7), CFrame = base * CFrame.new(0, 1.75, 0), Color = Color3.fromRGB(70, 150, 75), Material = Enum.Material.Grass, Shape = Enum.PartType.Ball, CanCollide = false })
+			if winter then
+				Build.Part(model, { Name = "Snow", Size = Vector3.new(0.3, 1.2, 1.2), CFrame = base * CFrame.new(0, 2.35, 0) * up, Color = snow, Material = Enum.Material.Snow, Shape = Enum.PartType.Cylinder, CanCollide = false })
+			end
 		elseif id == "Flowers" then
 			Build.Part(model, { Name = "Planter", Size = Vector3.new(1.4, 0.9, 1.4), CFrame = base * CFrame.new(0, 0.45, 0), Color = Color3.fromRGB(150, 100, 65), Material = Enum.Material.WoodPlanks })
 			Build.Part(model, { Name = "Soil", Size = Vector3.new(1.2, 0.1, 1.2), CFrame = base * CFrame.new(0, 0.92, 0), Color = Color3.fromRGB(80, 120, 60), Material = Enum.Material.Grass, CanCollide = false })
@@ -320,6 +325,9 @@ local function buildFrontDecor(plot: PlotService.Plot, parent: Instance, id: str
 		elseif id == "Lantern" then
 			Build.Part(model, { Name = "Post", Size = Vector3.new(3, 0.3, 0.3), CFrame = base * CFrame.new(0, 1.5, 0) * up, Color = Color3.fromRGB(50, 45, 45), Material = Enum.Material.Metal, Shape = Enum.PartType.Cylinder })
 			Build.Part(model, { Name = "LanternCap", Size = Vector3.new(0.9, 0.2, 0.9), CFrame = base * CFrame.new(0, 3.85, 0), Color = Color3.fromRGB(50, 45, 45), Material = Enum.Material.Metal, CanCollide = false })
+			if winter then
+				Build.Part(model, { Name = "Snow", Size = Vector3.new(0.85, 0.12, 0.85), CFrame = base * CFrame.new(0, 4.01, 0), Color = snow, Material = Enum.Material.Snow, CanCollide = false })
+			end
 			local glow = Build.Part(model, { Name = "LanternGlow", Size = Vector3.new(0.7, 0.8, 0.7), CFrame = base * CFrame.new(0, 3.35, 0), Color = Color3.fromRGB(255, 210, 130), Material = Enum.Material.Neon, CanCollide = false })
 			local light = Instance.new("PointLight")
 			light.Range = 10
@@ -331,6 +339,9 @@ local function buildFrontDecor(plot: PlotService.Plot, parent: Instance, id: str
 			Build.Part(model, { Name = "Trunk", Size = Vector3.new(1.4, 0.2, 0.2), CFrame = base * CFrame.new(0, 1.6, 0) * up, Color = Color3.fromRGB(110, 75, 45), Material = Enum.Material.Wood, Shape = Enum.PartType.Cylinder, CanCollide = false })
 			Build.Part(model, { Name = "Leaves", Size = Vector3.new(1.5, 1.5, 1.5), CFrame = base * CFrame.new(0, 2.5, 0), Color = Color3.fromRGB(55, 135, 70), Material = Enum.Material.Grass, Shape = Enum.PartType.Ball, CanCollide = false })
 			Build.Part(model, { Name = "Leaves", Size = Vector3.new(1, 1, 1), CFrame = base * CFrame.new(0, 3.55, 0), Color = Color3.fromRGB(55, 135, 70), Material = Enum.Material.Grass, Shape = Enum.PartType.Ball, CanCollide = false })
+			if winter then
+				Build.Part(model, { Name = "Snow", Size = Vector3.new(0.25, 0.8, 0.8), CFrame = base * CFrame.new(0, 3.85, 0) * up, Color = snow, Material = Enum.Material.Snow, Shape = Enum.PartType.Cylinder, CanCollide = false })
+			end
 		end
 	end
 	model.Parent = parent
