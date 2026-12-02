@@ -22,6 +22,8 @@ type Slot = { player: Player, designId: string, model: Model }
 local pedestals: { BasePart } = {}
 local slots: { [number]: Slot } = {}
 local lastUse: { [Player]: number } = {}
+-- いいねした人の記録（このサーバーにいる間だけ）。キーは「作者の UserId:デザインID」で、飾り直しても同じ作品には1回まで
+local likedBy: { [string]: { [number]: boolean } } = {}
 
 local function slotOf(player: Player): number?
 	for i, slot in slots do
@@ -110,6 +112,35 @@ function ExhibitService.Set(player: Player, index: any, designId: any): (boolean
 	return true, "作品コーナーに飾りました！ サーバーにいる間、みんなが見られます"
 end
 
+function ExhibitService.Like(liker: Player, index: number)
+	local slot = slots[index]
+	if not slot then
+		return
+	end
+	local noticeEvent = Net.Event("Notice")
+	if slot.player == liker then
+		noticeEvent:FireClient(liker, "自分の作品にはいいねできません")
+		return
+	end
+	local key = ("%d:%s"):format(slot.player.UserId, slot.designId)
+	local likers = likedBy[key] or {}
+	likedBy[key] = likers
+	if likers[liker.UserId] then
+		noticeEvent:FireClient(liker, "この作品にはもういいねしました")
+		return
+	end
+	local profile = DataService.Get(slot.player)
+	if not profile then
+		return
+	end
+	likers[liker.UserId] = true
+	profile.exhibitLikes = (profile.exhibitLikes or 0) + 1
+	DataService.Changed(slot.player)
+	local design = profile.designs[slot.designId]
+	noticeEvent:FireClient(liker, "いいねしました！")
+	noticeEvent:FireClient(slot.player, ("%s さんが作品コーナーの「%s」にいいねしてくれた！"):format(liker.DisplayName, if design then design.name else "作品"))
+end
+
 local function buildPedestals(parent: Instance)
 	for i = 1, ExhibitService.Count do
 		local angle = (i - 0.5) / ExhibitService.Count * math.pi * 2 -- ベンチと同じ向き（店への通り道をよける）
@@ -127,6 +158,17 @@ local function buildPedestals(parent: Instance)
 		prompt.MaxActivationDistance = 8
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = pedestal
+		local like = Instance.new("ProximityPrompt")
+		like.Name = "ExhibitLikePrompt"
+		like.ActionText = "いいね"
+		like.ObjectText = "作品"
+		like.HoldDuration = 0
+		like.MaxActivationDistance = 10
+		like.RequiresLineOfSight = false
+		like.KeyboardKeyCode = Enum.KeyCode.F
+		-- 出す・隠すは各自の画面で切り替える（ほかの人の作品が飾られているときだけ出す）。サーバーで切り替えると上書きし合うため
+		like.UIOffset = Vector2.new(0, 60)
+		like.Parent = pedestal
 		-- 名札（台の上、作品より上）
 		local gui = Instance.new("BillboardGui")
 		gui.Name = "NameTag"
@@ -166,6 +208,13 @@ function ExhibitService.Start()
 				return -- ほかの人の台（クライアント側でもプロンプトを隠している）
 			end
 			pickEvent:FireClient(player, i, slot ~= nil)
+		end)
+		local like = pedestal:FindFirstChild("ExhibitLikePrompt") :: ProximityPrompt
+		like.Triggered:Connect(function(player)
+			local ok, err = pcall(ExhibitService.Like, player, i)
+			if not ok then
+				warn("[ExhibitService] いいねのエラー:", err)
+			end
 		end)
 	end
 	setRemote.OnServerInvoke = function(player, index, designId)

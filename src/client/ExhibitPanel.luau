@@ -92,10 +92,15 @@ local function watchPedestal(pedestal: Instance)
 	if not prompt or not prompt:IsA("ProximityPrompt") then
 		return
 	end
+	local like = pedestal:WaitForChild("ExhibitLikePrompt", 10)
 	local function refresh()
 		local owner = pedestal:GetAttribute("OwnerUserId")
 		prompt.Enabled = owner == nil or owner == player.UserId
 		prompt.ActionText = if owner == player.UserId then "飾り替える" else "作品を飾る"
+		-- いいねは、ほかの人の作品が飾られているときだけ
+		if like and like:IsA("ProximityPrompt") then
+			like.Enabled = owner ~= nil and owner ~= player.UserId
+		end
 	end
 	pedestal:GetAttributeChangedSignal("OwnerUserId"):Connect(refresh)
 	refresh()
