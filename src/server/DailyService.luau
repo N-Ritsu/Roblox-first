@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
+local Season = require(Shared:WaitForChild("Season"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 
 local DailyService = {}
@@ -12,9 +13,11 @@ local DailyService = {}
 DailyService.BaseReward = 30
 DailyService.StreakStep = 15
 DailyService.MaxStreakBonusDays = 6 -- 7日目以降は同じ額
+DailyService.ChristmasBonus = 50 -- クリスマス（12/24〜25）のおまけ
 
 local dailyEvent = Net.Event("DailyBonus")
 local tutorialDoneEvent = Net.Event("TutorialDone")
+local noticeEvent = Net.Event("Notice")
 
 local function today(): number
 	return math.floor((os.time() + 9 * 3600) / 86400) -- 日本時間の通し日数
@@ -31,14 +34,19 @@ local function check(player: Player, profile: any)
 		return
 	end
 	local streak = if day == last + 1 then (tonumber(profile.dailyStreak) or 0) + 1 else 1
-	local reward = DailyService.RewardFor(streak)
+	local christmas = Season.IsActive("christmas")
+	local reward = DailyService.RewardFor(streak) + (if christmas then DailyService.ChristmasBonus else 0)
+	local tomorrow = DailyService.RewardFor(streak + 1) + (if Season.IsActiveTomorrow("christmas") then DailyService.ChristmasBonus else 0)
 	profile.lastDaily = day
 	profile.dailyStreak = streak
 	DataService.AddCoins(player, reward)
 	-- 初回プレイ時はガイドと重なるので、少し遅らせて出す
 	task.delay(3, function()
 		if player.Parent then
-			dailyEvent:FireClient(player, streak, reward, DailyService.RewardFor(streak + 1))
+			dailyEvent:FireClient(player, streak, reward, tomorrow)
+			if christmas then
+				noticeEvent:FireClient(player, ("メリークリスマス！ ログインボーナスにおまけ +%d"):format(DailyService.ChristmasBonus))
+			end
 		end
 	end)
 end

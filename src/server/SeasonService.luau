@@ -271,6 +271,42 @@ local function setDecor(active: boolean)
 	end
 end
 
+-- クリスマス（12/24〜25）の間、ツリーの飾り玉と星をきらめかせる
+local function twinkle(random: Random)
+	local folder = decor
+	local tree = folder and folder:FindFirstChild("WinterTree")
+	if not tree then
+		return
+	end
+	for _, part in tree:GetChildren() do
+		if part:IsA("BasePart") and part.Name == "Ornament" then
+			part.Transparency = if random:NextNumber() < 0.35 then 0.6 else 0
+		elseif part:IsA("BasePart") and part.Name == "Star" then
+			local light = part:FindFirstChildOfClass("PointLight")
+			if light then
+				light.Brightness = random:NextNumber(1, 3)
+			end
+		end
+	end
+end
+
+local function stopTwinkle()
+	local tree = decor and decor:FindFirstChild("WinterTree")
+	if not tree then
+		return
+	end
+	for _, part in tree:GetChildren() do
+		if part:IsA("BasePart") and part.Name == "Ornament" then
+			part.Transparency = 0
+		elseif part:IsA("BasePart") and part.Name == "Star" then
+			local light = part:FindFirstChildOfClass("PointLight")
+			if light then
+				light.Brightness = 1
+			end
+		end
+	end
+end
+
 local WINTER_NOTE = "冬のイベント開催中（1/7まで）！ 部品の限定色と、サンタさんのお客さんが来るよ"
 
 function SeasonService.Start()
@@ -291,12 +327,25 @@ function SeasonService.Start()
 	-- 入ってきた人に、開催中なら一度だけ知らせる（ほかのお知らせと重ならないよう少し待つ）
 	Players.PlayerAdded:Connect(function(player)
 		task.delay(20, function()
-			if player.Parent and Season.IsActive("newyear") then
+			if player.Parent and Season.IsActive("christmas") then
+				noticeEvent:FireClient(player, "メリークリスマス！ 広場のツリーがきらめいています（冬のイベントは1/7まで）")
+			elseif player.Parent and Season.IsActive("newyear") then
 				noticeEvent:FireClient(player, "あけましておめでとう！ 広場に門松が立っています（冬のイベントも1/7まで）")
 			elseif player.Parent and Season.IsActive("winter") then
 				noticeEvent:FireClient(player, WINTER_NOTE)
 			end
 		end)
+	end)
+	-- クリスマスのきらめき（日付の判定は1分ごとの処理で行う）
+	local wasChristmas = Season.IsActive("christmas")
+	task.spawn(function()
+		local random = Random.new()
+		while true do
+			task.wait(0.6)
+			if wasChristmas then
+				pcall(twinkle, random)
+			end
+		end
 	end)
 	-- 長く動いているサーバーでも、日付が変わったら飾りを出し入れする（以前は起動時だけ判定していた）
 	task.spawn(function()
@@ -309,6 +358,15 @@ function SeasonService.Start()
 					setNewYear(newYear)
 					if newYear then
 						noticeEvent:FireAllClients("あけましておめでとう！ 広場に門松が立ちました")
+					end
+				end
+				local christmas = Season.IsActive("christmas")
+				if christmas ~= wasChristmas then
+					wasChristmas = christmas
+					if christmas then
+						noticeEvent:FireAllClients("メリークリスマス！ 広場のツリーがきらめき始めました")
+					else
+						stopTwinkle()
 					end
 				end
 				local active = Season.IsActive("winter")

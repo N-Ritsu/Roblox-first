@@ -3,27 +3,41 @@
 
 local Season = {}
 
--- 日本時間の今日の月・日
-function Season.TodayJST(): (number, number)
-	local t = os.date("!*t", math.floor(workspace:GetServerTimeNow()) + 9 * 3600) :: any
+-- 日本時間の今日（daysAhead 日後）の月・日
+function Season.TodayJST(daysAhead: number?): (number, number)
+	local t = os.date("!*t", math.floor(workspace:GetServerTimeNow()) + 9 * 3600 + (daysAhead or 0) * 86400) :: any
 	return t.month, t.day
 end
 
--- 冬のイベント：12月1日〜1月7日
-function Season.IsActive(season: string?): boolean
-	if season == nil then
-		return true
-	end
+-- その月・日が季節の期間に入っているか
+function Season.IsActiveOn(season: string, month: number, day: number): boolean
+	-- 冬のイベント：12月1日〜1月7日
 	if season == "winter" then
-		local month, day = Season.TodayJST()
 		return month == 12 or (month == 1 and day <= 7)
 	end
 	-- お正月：1月1日〜1月7日（冬の期間の中に重なる）
 	if season == "newyear" then
-		local month, day = Season.TodayJST()
 		return month == 1 and day <= 7
 	end
+	-- クリスマス：12月24日〜25日（冬の期間の中に重なる）
+	if season == "christmas" then
+		return month == 12 and (day == 24 or day == 25)
+	end
 	return false
+end
+
+function Season.IsActive(season: string?): boolean
+	if season == nil then
+		return true
+	end
+	local month, day = Season.TodayJST()
+	return Season.IsActiveOn(season, month, day)
+end
+
+-- 明日（日本時間）が季節の期間に入っているか
+function Season.IsActiveTomorrow(season: string): boolean
+	local month, day = Season.TodayJST(1)
+	return Season.IsActiveOn(season, month, day)
 end
 
 return Season
