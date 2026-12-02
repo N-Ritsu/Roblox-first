@@ -228,6 +228,44 @@ local function setNewYear(active: boolean)
 	end
 end
 
+-- バレンタインの飾り（冬のツリーと同じ場所に、大きなハートと小さなハート）
+local valentineDecor: Folder? = nil
+local function buildHeart(parent: Instance, center: CFrame, size: number, color: Color3)
+	-- 45°回した正方形の上の2辺に、辺と同じ太さの球をのせるとハートになる
+	Build.Part(parent, { Name = "Heart", Size = Vector3.new(size, size, size * 0.3), CFrame = center * CFrame.Angles(0, 0, math.rad(45)), Color = color, Material = Enum.Material.SmoothPlastic, CanCollide = false })
+	local d = size * math.sqrt(2) / 4
+	for _, sign in { -1, 1 } do
+		Build.Part(parent, { Name = "Heart", Size = Vector3.new(size, size, size), CFrame = center * CFrame.new(d * sign, d, 0), Color = color, Material = Enum.Material.SmoothPlastic, Shape = Enum.PartType.Ball, CanCollide = false })
+	end
+end
+
+local function setValentine(active: boolean)
+	if active and not valentineDecor then
+		local folder = Instance.new("Folder")
+		folder.Name = "ValentineDecor"
+		local spot = WorldService.SpotPosition(WorldService.SeasonSpot, 22) + Vector3.new(0, 0.4, 0)
+		local face = CFrame.lookAt(spot, Vector3.new(0, spot.Y, 0)) -- 広場の中心を向く
+		Build.Part(folder, { Name = "HeartPole", Size = Vector3.new(3.4, 0.8, 0.8), CFrame = face * CFrame.new(0, 1.7, 0) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(250, 245, 240), Material = Enum.Material.Marble, Shape = Enum.PartType.Cylinder })
+		buildHeart(folder, face * CFrame.new(0, 6.6, 0), 5, Color3.fromRGB(240, 85, 140))
+		local glow = Build.Part(folder, { Name = "HeartGlow", Size = Vector3.new(1, 1, 1), CFrame = face * CFrame.new(0, 7, -2), Transparency = 1, CanCollide = false })
+		glow.CanQuery = false
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromRGB(255, 140, 190)
+		light.Range = 18
+		light.Brightness = 1.5
+		light.Parent = glow
+		-- 左右に小さなハート
+		for _, sign in { -1, 1 } do
+			buildHeart(folder, face * CFrame.new(5.5 * sign, 2.2, 0), 1.6, Color3.fromRGB(250, 170, 200))
+		end
+		folder.Parent = workspace
+		valentineDecor = folder
+	elseif not active and valentineDecor then
+		valentineDecor:Destroy()
+		valentineDecor = nil
+	end
+end
+
 -- 自宅の窓の外に降る雪（窓のすぐ内側から下へ短く降らせて、窓の高さの中だけに見せる）と、冬の夕方の空の色
 local WINTER_WINDOW = Color3.fromRGB(150, 180, 225)
 local function setHomeWindows(parent: Instance?, active: boolean)
@@ -423,6 +461,11 @@ function SeasonService.Start()
 	if not okDecor then
 		warn("[SeasonService] 冬の飾りの作成に失敗:", errDecor)
 	end
+	local wasValentine = Season.IsActive("valentine")
+	local okValentine, errValentine = pcall(setValentine, wasValentine)
+	if not okValentine then
+		warn("[SeasonService] バレンタインの飾りの作成に失敗:", errValentine)
+	end
 	local wasNewYear = Season.IsActive("newyear")
 	local okNewYear, errNewYear = pcall(setNewYear, wasNewYear)
 	if not okNewYear then
@@ -440,7 +483,7 @@ function SeasonService.Start()
 			elseif player.Parent and Season.IsActive("winter") then
 				noticeEvent:FireClient(player, WINTER_NOTE)
 			elseif player.Parent and Season.IsActive("valentine") then
-				noticeEvent:FireClient(player, "バレンタイン（2/14まで）！ 部品に限定色「チョコ」「ハートピンク」、工房に見本も")
+				noticeEvent:FireClient(player, "バレンタイン（2/14まで）！ 部品に限定色「チョコ」「ハートピンク」、工房に見本、広場に大きなハート")
 			end
 		end)
 	end)
@@ -492,6 +535,14 @@ function SeasonService.Start()
 						noticeEvent:FireAllClients("メリークリスマス！ 広場のツリーがきらめき始めました")
 					else
 						stopTwinkle()
+					end
+				end
+				local valentine = Season.IsActive("valentine")
+				if valentine ~= wasValentine then
+					wasValentine = valentine
+					setValentine(valentine)
+					if valentine then
+						noticeEvent:FireAllClients("バレンタインが始まりました！ 部品に限定色「チョコ」「ハートピンク」、広場に大きなハート")
 					end
 				end
 				local active = Season.IsActive("winter")
