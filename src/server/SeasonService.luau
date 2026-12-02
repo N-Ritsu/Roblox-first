@@ -337,6 +337,51 @@ local function stopTwinkle()
 	end
 end
 
+-- 大みそか（12/31）は、ツリーの星の上に「新年まであと○時間○分」
+local function updateCountdown()
+	local tree = decor and decor:FindFirstChild("WinterTree")
+	local star = tree and tree:FindFirstChild("Star")
+	if not star then
+		return
+	end
+	local board = star:FindFirstChild("Countdown")
+	if not Season.IsActive("omisoka") then
+		if board then
+			board:Destroy()
+		end
+		return
+	end
+	local label: TextLabel
+	if board then
+		label = board:FindFirstChild("Text") :: TextLabel
+	else
+		local gui = Instance.new("BillboardGui")
+		gui.Name = "Countdown"
+		gui.Size = UDim2.new(0, 260, 0, 46)
+		gui.StudsOffset = Vector3.new(0, 4, 0)
+		gui.MaxDistance = 220
+		gui.LightInfluence = 0
+		label = Instance.new("TextLabel")
+		label.Name = "Text"
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundColor3 = Color3.fromRGB(30, 35, 70)
+		label.BackgroundTransparency = 0.2
+		label.TextColor3 = Color3.fromRGB(255, 225, 120)
+		label.Font = Enum.Font.GothamBold
+		label.TextScaled = true
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 12)
+		corner.Parent = label
+		label.Parent = gui
+		gui.Parent = star
+	end
+	-- 日本時間の次の0時までの残り
+	local left = 86400 - (math.floor(workspace:GetServerTimeNow()) + 9 * 3600) % 86400
+	local hours = math.floor(left / 3600)
+	local minutes = math.floor((left % 3600) / 60)
+	label.Text = if left < 60 then ("新年まで あと %d 秒！"):format(left) else ("新年まで あと %d時間%02d分"):format(hours, minutes)
+end
+
 -- 広場のツリーの下のプレゼント（冬の間、日本時間で1日1回）
 SeasonService.GiftMin = 20
 SeasonService.GiftMax = 60
@@ -394,6 +439,23 @@ function SeasonService.Start()
 				noticeEvent:FireClient(player, WINTER_NOTE)
 			end
 		end)
+	end)
+	-- 大みそかのカウントダウン（最後の1分は秒まで出すので1秒ごと、それ以外は10秒ごと）
+	-- 0時になった瞬間に、門松を出してお祝いのお知らせ（1分ごとの判定を待たない）
+	task.spawn(function()
+		local wasOmisoka = Season.IsActive("omisoka")
+		while true do
+			pcall(updateCountdown)
+			local omisoka = Season.IsActive("omisoka")
+			if wasOmisoka and not omisoka and Season.IsActive("newyear") and not wasNewYear then
+				wasNewYear = true
+				pcall(setNewYear, true)
+				noticeEvent:FireAllClients("あけましておめでとう！ 新しい年になりました。広場に門松が立ったよ")
+			end
+			wasOmisoka = omisoka
+			local left = 86400 - (math.floor(workspace:GetServerTimeNow()) + 9 * 3600) % 86400
+			task.wait(if Season.IsActive("omisoka") and left <= 70 then 1 else 10)
+		end
 	end)
 	-- クリスマスのきらめき（日付の判定は1分ごとの処理で行う）
 	local wasChristmas = Season.IsActive("christmas")
