@@ -4,6 +4,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local RunService = game:GetService("RunService")
+
 local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
 local State = require(script.Parent:WaitForChild("State"))
 local UI = require(script.Parent:WaitForChild("UI"))
@@ -162,6 +164,25 @@ function ExhibitPanel.Start()
 	end)
 
 	local folder = workspace:WaitForChild("Exhibits")
+	-- 飾られた作品をゆっくり回す（見た目だけ、各自の画面で）
+	local base: { [Model]: CFrame } = {}
+	local angle = 0
+	RunService.RenderStepped:Connect(function(dt)
+		angle = (angle + dt * 0.5) % (2 * math.pi)
+		for _, item in folder:GetChildren() do
+			if item.Name == "ExhibitItem" and item:IsA("Model") then
+				if not base[item] then
+					base[item] = item:GetPivot()
+				end
+				item:PivotTo(base[item] * CFrame.Angles(0, angle, 0))
+			end
+		end
+		for item in base do
+			if not item.Parent then
+				base[item] = nil
+			end
+		end
+	end)
 	for _, child in folder:GetChildren() do
 		if child:GetAttribute("ExhibitIndex") then
 			task.spawn(watchPedestal, child)

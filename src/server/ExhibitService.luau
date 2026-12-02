@@ -40,8 +40,11 @@ local function setLabel(index: number, text: string)
 	local gui = pedestal:FindFirstChild("NameTag")
 	local label = gui and gui:FindFirstChild("Text")
 	if label and label:IsA("TextLabel") then
-		label.Text = text
-		label.Visible = text ~= ""
+		-- 空いている台には案内を、うすい色で出す
+		local empty = text == ""
+		label.Text = if empty then "ここに作品を飾れます" else text
+		label.TextColor3 = if empty then Color3.fromRGB(150, 135, 120) else Color3.fromRGB(70, 55, 40)
+		label.BackgroundTransparency = if empty then 0.5 else 0.15
 	end
 end
 
@@ -64,6 +67,7 @@ local function place(index: number, player: Player, design: any, designId: strin
 	clear(index)
 	local pedestal = pedestals[index]
 	local model = ItemBuilder.BuildFitted(design, ExhibitService.ItemSize)
+	model.Name = "ExhibitItem"
 	model:PivotTo(pedestal.CFrame * CFrame.new(0, pedestal.Size.Y / 2 + 0.05, 0))
 	model.Parent = pedestal.Parent
 	slots[index] = { player = player, designId = designId, model = model }
@@ -184,7 +188,7 @@ local function buildPedestals(parent: Instance)
 		local gui = Instance.new("BillboardGui")
 		gui.Name = "NameTag"
 		gui.Size = UDim2.new(0, 190, 0, 26)
-		gui.StudsOffset = Vector3.new(0, 1.1 + ExhibitService.ItemSize + 0.8, 0)
+		gui.StudsOffset = Vector3.new(0, 1.1 + ExhibitService.ItemSize + 0.8, 0) -- 回っても作品にかからない高さ
 		gui.MaxDistance = 60
 		local label = Instance.new("TextLabel")
 		label.Name = "Text"
@@ -194,7 +198,9 @@ local function buildPedestals(parent: Instance)
 		label.TextColor3 = Color3.fromRGB(70, 55, 40)
 		label.Font = Enum.Font.GothamBold
 		label.TextScaled = true
-		label.Visible = false
+		label.Text = "ここに作品を飾れます"
+		label.TextColor3 = Color3.fromRGB(150, 135, 120)
+		label.BackgroundTransparency = 0.5
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 8)
 		corner.Parent = label
