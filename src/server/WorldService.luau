@@ -110,7 +110,7 @@ local function setupPlaza()
 			Name = "LampBulb",
 			Size = Vector3.new(1.4, 1.4, 1.4),
 			CFrame = CFrame.new(base + Vector3.new(0, 10.5, 0)),
-			Color = Color3.fromRGB(255, 230, 170),
+			Color = LAMP_BULB,
 			Material = Enum.Material.Neon,
 			Shape = Enum.PartType.Ball,
 			CanCollide = false,
@@ -118,7 +118,7 @@ local function setupPlaza()
 		local light = Instance.new("PointLight")
 		light.Range = 18
 		light.Brightness = 1
-		light.Color = Color3.fromRGB(255, 220, 160)
+		light.Color = LAMP_LIGHT
 		light.Parent = bulb
 	end
 
@@ -163,6 +163,25 @@ local function setupPlaza()
 	end
 
 	plaza.Parent = workspace
+end
+
+-- 広場の街灯の色を変える（nil ならいつもの色）。季節の飾りから呼ぶ
+local LAMP_BULB = Color3.fromRGB(255, 230, 170)
+local LAMP_LIGHT = Color3.fromRGB(255, 220, 160)
+function WorldService.SetLampColor(bulb: Color3?, light: Color3?)
+	local plaza = workspace:FindFirstChild("Plaza")
+	if not plaza then
+		return
+	end
+	for _, part in plaza:GetChildren() do
+		if part.Name == "LampBulb" and part:IsA("BasePart") then
+			part.Color = bulb or LAMP_BULB
+			local pointLight = part:FindFirstChildOfClass("PointLight")
+			if pointLight then
+				pointLight.Color = light or LAMP_LIGHT
+			end
+		end
+	end
 end
 
 -- 昼と夜：1日＝約20分。夜（19時〜5時）は2倍の速さで進めて、暗い時間を短くする

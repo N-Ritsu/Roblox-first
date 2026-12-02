@@ -260,9 +260,11 @@ local function setValentine(active: boolean)
 		end
 		folder.Parent = workspace
 		valentineDecor = folder
+		WorldService.SetLampColor(Color3.fromRGB(255, 170, 210), Color3.fromRGB(255, 150, 200))
 	elseif not active and valentineDecor then
 		valentineDecor:Destroy()
 		valentineDecor = nil
+		WorldService.SetLampColor(nil, nil)
 	end
 end
 
@@ -332,10 +334,12 @@ local function setDecor(active: boolean)
 		buildSnow(folder)
 		folder.Parent = workspace
 		decor = folder
+		WorldService.SetLampColor(Color3.fromRGB(225, 240, 255), Color3.fromRGB(215, 230, 255)) -- 雪の夜のような青白い灯り
 	elseif not active and decor then
 		decor:Destroy()
 		decor = nil
 		setHomeWindows(nil, false)
+		WorldService.SetLampColor(nil, nil)
 	end
 end
 
