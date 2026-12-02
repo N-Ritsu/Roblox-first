@@ -521,6 +521,8 @@ local function buildControls()
 	end
 end
 
+local templatesOpen: boolean? = nil -- 見本の一覧を開いているか（この画面の間だけ覚える）
+
 local function buildDesignList()
 	for _, child in designList:GetChildren() do
 		if child:IsA("GuiObject") then
@@ -554,9 +556,22 @@ local function buildDesignList()
 			toast("手に持ちました！ 画面下の持ち物から出し入れできます")
 		end)
 	end
-	-- 見本から作る（一覧の一番下）
-	UI.Label(designList, "見本から作る", { Size = UDim2.new(1, -8, 0, 22), LayoutOrder = 1000 })
-	for i, template in Templates do
+	-- 見本から作る（一覧の一番下）。見本が多いので、デザインが3つ以上ある人ははじめは閉じておく
+	if templatesOpen == nil then
+		local own = 0
+		for _, design in (State.profile and State.profile.designs or {}) :: any do
+			if not design.boughtFrom then
+				own += 1
+			end
+		end
+		templatesOpen = own < 3
+	end
+	local toggle = UI.Button(designList, if templatesOpen then "▼ 見本から作る" else "▶ 見本から作る（押すと開く）", Color3.fromRGB(130, 100, 180), { Size = UDim2.new(1, -8, 0, 28), LayoutOrder = 1000 })
+	toggle.Activated:Connect(function()
+		templatesOpen = not templatesOpen
+		buildDesignList()
+	end)
+	for i, template in (if templatesOpen then Templates else {}) :: any do
 		-- 解放していない形を使う見本は、読み込めるが保存には解放が必要
 		local missing: { string } = {}
 		local needs = (template :: any).needs or {}
