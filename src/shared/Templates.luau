@@ -140,6 +140,32 @@ local Templates = {
 			p("Ball", "Yellow", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, -1, -2 }),
 		},
 	},
+	{
+		-- 正面を向いた8本の腕の結晶。ななめの棒は「よこ45°→たて90°」で正面の面の中のななめになる
+		name = "雪の結晶",
+		needs = { colors = { "SnowWhite" } },
+		season = "winter",
+		parts = {
+			p("Block", "SnowWhite", "SmoothPlastic", { 4, 0.5, 0.5 }, { 0, 0, 0 }),
+			p("Block", "SnowWhite", "SmoothPlastic", { 0.5, 4, 0.5 }, { 0, 0, 0 }),
+			p("Block", "SnowWhite", "SmoothPlastic", { 3, 0.5, 0.5 }, { 0, 0, 0 }, { 2, 1 }),
+			p("Block", "SnowWhite", "SmoothPlastic", { 3, 0.5, 0.5 }, { 0, 0, 0 }, { 2, 3 }),
+			p("Ball", "Blue", "SmoothPlastic", { 1, 1, 1 }, { 0, 0, 0 }),
+		},
+	},
+	{
+		name = "手ぶくろ",
+		needs = { colors = { "Berry", "SnowWhite" } },
+		season = "winter",
+		parts = {
+			p("Block", "Berry", "Plastic", { 2.5, 3, 1 }, { 0, 0, 0 }),
+			p("Cylinder", "Berry", "Plastic", { 1, 2.5, 2.5 }, { 0, 1.5, 0 }, ALONG_Z),
+			p("Block", "Berry", "Plastic", { 1, 1.5, 1 }, { 1.5, 0, 0 }),
+			p("Ball", "Berry", "Plastic", { 1, 1, 1 }, { 1.5, 0.5, 0 }),
+			p("Block", "SnowWhite", "Plastic", { 3, 1, 1.5 }, { 0, -2, 0 }),
+			p("Ball", "SnowWhite", "SmoothPlastic", { 1, 1, 1 }, { 0, 0, -0.5 }),
+		},
+	},
 }
 
 return Templates
