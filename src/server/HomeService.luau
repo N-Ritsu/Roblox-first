@@ -16,6 +16,7 @@ local HomeService = {}
 local evictVisitors: (plot: any, owner: Player?) -> ()
 
 local lastRequest: { [Player]: number } = {}
+HomeService.ShowcaseSize = 6 -- 飾り台に置いたアイテムの大きさ（一番長い辺）
 HomeService.MaxLikers = 200 -- いいねした人の記録の上限（同じ人は1回まで）
 
 
@@ -23,6 +24,9 @@ HomeService.MaxLikers = 200 -- いいねした人の記録の上限（同じ人�
 local function placement(key: any, expanded: boolean?): CFrame?
 	if type(key) ~= "string" then
 		return nil
+	end
+	if key == "s1" then
+		return PlotService.HomeShowcaseOffset -- 飾り台
 	end
 	local w = tonumber(string.match(key, "^w(%d+)$"))
 	if w then
@@ -152,7 +156,8 @@ function HomeService.Render(player: Player)
 		local design = profile.designs[placed.designId]
 		if spot and design then
 			local isWall = string.sub(key, 1, 1) == "w"
-			local item = ItemBuilder.BuildFitted(design, if isWall then 2.5 else PlotService.HomeCellSize - 0.5)
+			local size = if key == "s1" then HomeService.ShowcaseSize elseif isWall then 2.5 else PlotService.HomeCellSize - 0.5
+			local item = ItemBuilder.BuildFitted(design, size)
 			item.Name = key
 			item:PivotTo(plot.origin * spot * CFrame.Angles(0, math.rad((placed.rot or 0) * 90), 0))
 			item.Parent = folder

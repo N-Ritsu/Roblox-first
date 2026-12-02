@@ -16,6 +16,8 @@ local HomePanel = {}
 local GRID = 6 -- サーバーの PlotService.HomeGridSize と同じ
 local WALL_SLOTS = 6 -- サーバーの PlotService.HomeWallSlots と同じ
 local wallRow: Frame
+local showcaseButton: TextButton
+local showcaseStroke: UIStroke
 local EXPAND_PRICE = 800 -- サーバーの PlotService.HomeExpandPrice と同じ
 local gridLayout: UIGridLayout
 
@@ -100,6 +102,12 @@ local function render()
 		end)
 	end
 
+	-- 飾り台（入口側の左の角）
+	local showcase = profile.home["s1"]
+	local showcaseDesign = showcase and profile.designs[showcase.designId]
+	showcaseButton.Text = if showcaseDesign then "台：" .. showcaseDesign.name else "飾り台"
+	showcaseStroke.Enabled = selectedCell == "s1"
+
 	for _, child in grid:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
@@ -172,7 +180,7 @@ local function render()
 	end
 	local placed = profile.home[selectedCell]
 	local placedDesign = placed and profile.designs[placed.designId]
-	info.Text = if placedDesign then ("置いているもの：%s"):format(placedDesign.name) else "空いているマス"
+	info.Text = if placedDesign then ("置いているもの：%s"):format(placedDesign.name) elseif selectedCell == "s1" then "飾り台：大きく飾れます" else "空いているマス"
 
 	if placedDesign then
 		local rotate = UI.Button(list, "回す", Color3.fromRGB(90, 170, 240), { Size = UDim2.new(1, -12, 0, 34), LayoutOrder = 0 })
@@ -362,9 +370,24 @@ function HomePanel.Start()
 	layout.CellPadding = UDim2.new(0, 4, 0, 4)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
+	-- 飾り台のボタン（部屋では入口側の左の角なので、マス目の左下に）
+	showcaseButton = UI.Button(panel, "飾り台", Color3.fromRGB(175, 140, 200), {
+		Size = UDim2.new(0.2, -12, 0, 28),
+		Position = UDim2.new(0, 12, 1, -36),
+	})
+	showcaseStroke = Instance.new("UIStroke")
+	showcaseStroke.Color = Color3.fromRGB(40, 40, 40)
+	showcaseStroke.Thickness = 3
+	showcaseStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	showcaseStroke.Enabled = false
+	showcaseStroke.Parent = showcaseButton
+	showcaseButton.Activated:Connect(function()
+		selectedCell = "s1"
+		render()
+	end)
 	UI.Label(panel, "↑ 部屋の奥　／　↓ 入口", {
-		Size = UDim2.new(0.5, -18, 0, 26),
-		Position = UDim2.new(0, 12, 1, -34),
+		Size = UDim2.new(0.3, -12, 0, 26),
+		Position = UDim2.new(0.2, 0, 1, -34),
 	})
 
 	-- 右：選んだマスの操作
