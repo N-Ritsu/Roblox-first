@@ -270,8 +270,7 @@ function DataService.AddCoins(player: Player, amount: number)
 	DataService.Changed(player)
 end
 
--- 今日（日本時間）の成績に足す。日付が変わっていたら0から数え直す
--- 日付が変わっていたら今日の成績を0に戻す
+-- 今日（日本時間）の成績。日付が変わっていたら0に戻してから返す
 local function freshToday(profile: Profile): any
 	local day = math.floor((os.time() + 9 * 3600) / 86400)
 	local today = profile.today
@@ -292,6 +291,7 @@ function DataService.AddTodayStat(profile: Profile, stat: string, amount: number
 	today[stat] = (tonumber(today[stat]) or 0) + amount
 end
 
+-- 今日の成績（売れた数・売上・注文）に足す
 function DataService.AddToday(profile: Profile, sold: number, earned: number, orders: number)
 	local today = freshToday(profile)
 	today.sold += sold
