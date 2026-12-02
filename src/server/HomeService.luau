@@ -208,6 +208,7 @@ local function setCell(player: Player, key: any, action: any, designId: any): (b
 		end
 		profile.stock[designId] = (profile.stock[designId] or 0) - 1
 		profile.home[cell] = { designId = designId, rot = 0 }
+		DataService.AddTodayStat(profile, "homed", 1) -- 今日のおねがい用
 	elseif action == "rotate" then
 		if not current then
 			return false, "何も置いていません"

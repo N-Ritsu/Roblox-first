@@ -19,6 +19,8 @@ Missions.Pool = {
 	{ id = "craft3", text = "在庫を3個作る", stat = "crafted", target = 3 },
 	{ id = "craft8", text = "在庫を8個作る", stat = "crafted", target = 8 },
 	{ id = "design1", text = "工房で新しいデザインを1つ保存する", stat = "designed", target = 1 },
+	{ id = "shelf3", text = "陳列台に商品を3回並べる", stat = "shelved", target = 3 },
+	{ id = "home1", text = "自宅にアイテムを1つ飾る", stat = "homed", target = 1 },
 } :: { Mission }
 
 Missions.ById = {} :: { [string]: Mission }

@@ -521,6 +521,7 @@ local function setShelf(player: Player, slot: any, designId: any, price: any): (
 	end
 	price = math.clamp(math.floor(price), 1, ShopService.MaxPrice)
 	profile.shelves[key] = { designId = designId, price = price }
+	DataService.AddTodayStat(profile, "shelved", 1) -- 今日のおねがい用
 	DataService.Changed(player)
 	ShopService.Render(player)
 	return true, "棚に並べました！"
