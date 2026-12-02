@@ -169,6 +169,18 @@ local function buildRoofSnow(parent: Instance)
 			local strip = Build.Part(parent, { Name = "SidewalkSnow", Size = edge[1], CFrame = origin * edge[2], Color = SNOW, Material = Enum.Material.Snow, Transparency = 0.15, CanCollide = false })
 			strip.CanQuery = false
 		end
+		-- 入口の上（正面の壁の上の部分、ひさしの下）にリース。緑の玉を輪に並べ、赤い実とリボン
+		local wreathCenter = origin * CFrame.new(0, 10.95, -5.25)
+		for i = 1, 12 do
+			local angle = i / 12 * math.pi * 2
+			Build.Part(parent, { Name = "Wreath", Size = Vector3.new(0.6, 0.6, 0.6), CFrame = wreathCenter * CFrame.new(math.cos(angle) * 0.75, math.sin(angle) * 0.75, 0), Color = Color3.fromRGB(35, 115, 60), Material = Enum.Material.Grass, Shape = Enum.PartType.Ball, CanCollide = false })
+		end
+		for _, a in { 0.5, 1.6, 2.6 } do
+			Build.Part(parent, { Name = "WreathBerry", Size = Vector3.new(0.3, 0.3, 0.3), CFrame = wreathCenter * CFrame.new(math.cos(a) * 0.75, math.sin(a) * 0.75, -0.3), Color = Color3.fromRGB(210, 30, 45), Material = Enum.Material.SmoothPlastic, Shape = Enum.PartType.Ball, CanCollide = false })
+		end
+		for _, sign in { -1, 1 } do
+			Build.Part(parent, { Name = "WreathBow", Size = Vector3.new(0.5, 0.35, 0.15), CFrame = wreathCenter * CFrame.new(0.25 * sign, -0.8, -0.35) * CFrame.Angles(0, 0, math.rad(20 * sign)), Color = Color3.fromRGB(200, 25, 40), Material = Enum.Material.Fabric, CanCollide = false })
+		end
 	end
 end
 
