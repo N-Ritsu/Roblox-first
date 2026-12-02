@@ -105,14 +105,20 @@ function PlotService.HomeWallOffset(i: number): CFrame
 	return PlotService.HomeOffset * CFrame.new(x, 6, PlotService.HomeRoomHalf - 1.3) * CFrame.Angles(0, math.pi, 0)
 end
 
--- 飾り台（入口側の左の角。部屋の奥を向いて左手側）。上に大きく1つ飾れる。置く向きは部屋の真ん中を向く
-PlotService.HomeShowcaseSpot = Vector3.new(18.5, 0, -18.5)
+-- 飾り台（入口側の両方の角。s1 は部屋の奥を向いて左手側、s2 は右手側）。上に大きく1つずつ飾れる。置く向きは部屋の真ん中を向く
+PlotService.HomeShowcaseSpots = {
+	s1 = Vector3.new(18.5, 0, -18.5),
+	s2 = Vector3.new(-18.5, 0, -18.5),
+} :: { [string]: Vector3 }
 PlotService.HomeShowcaseHeight = 2.7
-PlotService.HomeShowcaseOffset = PlotService.HomeOffset
-	* CFrame.lookAt(
-		PlotService.HomeShowcaseSpot + Vector3.new(0, PlotService.HomeShowcaseHeight, 0),
-		Vector3.new(0, PlotService.HomeShowcaseHeight, 0)
-	)
+function PlotService.HomeShowcaseOffset(key: string): CFrame?
+	local spot = PlotService.HomeShowcaseSpots[key]
+	if not spot then
+		return nil
+	end
+	return PlotService.HomeOffset
+		* CFrame.lookAt(spot + Vector3.new(0, PlotService.HomeShowcaseHeight, 0), Vector3.new(0, PlotService.HomeShowcaseHeight, 0))
+end
 
 local function buildHome(model: Model, origin: CFrame, accent: Color3)
 	local home = Instance.new("Model")
@@ -181,19 +187,20 @@ local function buildHome(model: Model, origin: CFrame, accent: Color3)
 	decorPrompt.RequiresLineOfSight = false
 	decorPrompt.Parent = board
 
-	-- 飾り台
-	local spot = PlotService.HomeShowcaseSpot
-	Build.Part(home, { Name = "ShowcaseBase", Size = Vector3.new(3.4, 0.3, 3.4), CFrame = at(spot.X, 0.15, spot.Z), Color = Color3.fromRGB(120, 85, 60), Material = Enum.Material.Wood })
-	-- 天井から飾り台を照らすスポットライト
-	local fixture = Build.Part(home, { Name = "ShowcaseLamp", Size = Vector3.new(1.2, 0.4, 1.2), CFrame = at(spot.X, 14, spot.Z), Color = Color3.fromRGB(255, 245, 220), Material = Enum.Material.Neon, CanCollide = false })
-	local spotLight = Instance.new("SpotLight")
-	spotLight.Face = Enum.NormalId.Bottom
-	spotLight.Angle = 45
-	spotLight.Range = 16
-	spotLight.Brightness = 2.5
-	spotLight.Color = Color3.fromRGB(255, 240, 210)
-	spotLight.Parent = fixture
-	Build.Part(home, { Name = "Showcase", Size = Vector3.new(2.8, PlotService.HomeShowcaseHeight - 0.3, 2.8), CFrame = at(spot.X, 0.3 + (PlotService.HomeShowcaseHeight - 0.3) / 2, spot.Z), Color = Color3.fromRGB(245, 240, 232), Material = Enum.Material.Marble })
+	-- 飾り台（2つ）
+	for _, spot in PlotService.HomeShowcaseSpots do
+		Build.Part(home, { Name = "ShowcaseBase", Size = Vector3.new(3.4, 0.3, 3.4), CFrame = at(spot.X, 0.15, spot.Z), Color = Color3.fromRGB(120, 85, 60), Material = Enum.Material.Wood })
+		-- 天井から飾り台を照らすスポットライト
+		local fixture = Build.Part(home, { Name = "ShowcaseLamp", Size = Vector3.new(1.2, 0.4, 1.2), CFrame = at(spot.X, 14, spot.Z), Color = Color3.fromRGB(255, 245, 220), Material = Enum.Material.Neon, CanCollide = false })
+		local spotLight = Instance.new("SpotLight")
+		spotLight.Face = Enum.NormalId.Bottom
+		spotLight.Angle = 45
+		spotLight.Range = 16
+		spotLight.Brightness = 2.5
+		spotLight.Color = Color3.fromRGB(255, 240, 210)
+		spotLight.Parent = fixture
+		Build.Part(home, { Name = "Showcase", Size = Vector3.new(2.8, PlotService.HomeShowcaseHeight - 0.3, 2.8), CFrame = at(spot.X, 0.3 + (PlotService.HomeShowcaseHeight - 0.3) / 2, spot.Z), Color = Color3.fromRGB(245, 240, 232), Material = Enum.Material.Marble })
+	end
 
 	-- 壁かけの棚板
 	for i = 1, PlotService.HomeWallSlots do

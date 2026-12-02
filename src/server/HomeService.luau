@@ -25,8 +25,8 @@ local function placement(key: any, expanded: boolean?): CFrame?
 	if type(key) ~= "string" then
 		return nil
 	end
-	if key == "s1" then
-		return PlotService.HomeShowcaseOffset -- 飾り台
+	if key == "s1" or key == "s2" then
+		return PlotService.HomeShowcaseOffset(key) -- 飾り台
 	end
 	local w = tonumber(string.match(key, "^w(%d+)$"))
 	if w then
@@ -156,7 +156,7 @@ function HomeService.Render(player: Player)
 		local design = profile.designs[placed.designId]
 		if spot and design then
 			local isWall = string.sub(key, 1, 1) == "w"
-			local size = if key == "s1" then HomeService.ShowcaseSize elseif isWall then 2.5 else PlotService.HomeCellSize - 0.5
+			local size = if key == "s1" or key == "s2" then HomeService.ShowcaseSize elseif isWall then 2.5 else PlotService.HomeCellSize - 0.5
 			local item = ItemBuilder.BuildFitted(design, size)
 			item.Name = key
 			item:PivotTo(plot.origin * spot * CFrame.Angles(0, math.rad((placed.rot or 0) * 90), 0))
