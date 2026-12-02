@@ -434,7 +434,9 @@ function SeasonService.Start()
 			if player.Parent and Season.IsActive("christmas") then
 				noticeEvent:FireClient(player, "メリークリスマス！ 広場のツリーがきらめいています（冬のイベントは1/7まで）")
 			elseif player.Parent and Season.IsActive("newyear") then
-				noticeEvent:FireClient(player, "あけましておめでとう！ 広場に門松が立っています（冬のイベントも1/7まで）")
+				noticeEvent:FireClient(player, if Season.IsActive("hatsuuri")
+					then "あけましておめでとう！ 1/3までは初売りでお客さんが多め。広場には門松も"
+					else "あけましておめでとう！ 広場に門松が立っています（冬のイベントも1/7まで）")
 			elseif player.Parent and Season.IsActive("winter") then
 				noticeEvent:FireClient(player, WINTER_NOTE)
 			end
@@ -450,7 +452,7 @@ function SeasonService.Start()
 			if wasOmisoka and not omisoka and Season.IsActive("newyear") and not wasNewYear then
 				wasNewYear = true
 				pcall(setNewYear, true)
-				noticeEvent:FireAllClients("あけましておめでとう！ 新しい年になりました。広場に門松が立ったよ")
+				noticeEvent:FireAllClients("あけましておめでとう！ 新しい年になりました。1/3までは初売りでお客さんが多め")
 			end
 			wasOmisoka = omisoka
 			local left = 86400 - (math.floor(workspace:GetServerTimeNow()) + 9 * 3600) % 86400
@@ -478,7 +480,7 @@ function SeasonService.Start()
 					wasNewYear = newYear
 					setNewYear(newYear)
 					if newYear then
-						noticeEvent:FireAllClients("あけましておめでとう！ 広場に門松が立ちました")
+						noticeEvent:FireAllClients("あけましておめでとう！ 広場に門松が立ちました。1/3までは初売りでお客さんが多め")
 					end
 				end
 				local christmas = Season.IsActive("christmas")

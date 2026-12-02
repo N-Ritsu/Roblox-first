@@ -23,6 +23,10 @@ function Season.IsActiveOn(season: string, month: number, day: number): boolean
 	if season == "christmas" then
 		return month == 12 and (day == 24 or day == 25)
 	end
+	-- 初売り：1月1日〜3日（お正月の中）
+	if season == "hatsuuri" then
+		return month == 1 and day <= 3
+	end
 	-- 大みそか：12月31日
 	if season == "omisoka" then
 		return month == 12 and day == 31

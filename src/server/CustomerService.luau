@@ -318,6 +318,7 @@ CustomerService.ChildCheapPrice = 25 -- 子どもはこれ以下の値段だと�
 CustomerService.CollectorMinParts = 5 -- コレクターはこれ以上の部品のアイテムが好き
 
 -- 冬のお客さん：サンタさん（冬の期間だけ）。冬の限定色を使った品が大好き
+CustomerService.HatsuuriSpeed = 1.25 -- 初売り（1/1〜1/3）はお客さんが来る間隔が短い
 CustomerService.SantaChance = 0.05
 CustomerService.SantaBonus = 2
 CustomerService.WinterLineChance = 0.35
@@ -642,6 +643,9 @@ function CustomerService.Start()
 							-- 評判が高い店ほど、お客さんが来る間隔が短い（★5で約0.6倍）
 							local interval = CustomerService.SpawnInterval
 							local speed = (1 + 0.15 * (ShopService.Stars(owner) - 1)) * (if ShopService.FlyerActive(owner) then 1.8 else 1)
+							if Season.IsActive("hatsuuri") then
+								speed *= CustomerService.HatsuuriSpeed
+							end
 							nextSpawn[plot.index] = now + random:NextNumber(interval[1], interval[2]) / speed
 							active[plot.index] = (active[plot.index] or 0) + 1
 							task.spawn(function()
