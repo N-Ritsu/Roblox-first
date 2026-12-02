@@ -268,6 +268,45 @@ local function setValentine(active: boolean)
 	end
 end
 
+-- 春の飾り（冬のツリーと同じ場所に、さくらの木と舞う花びら）
+local springDecor: Folder? = nil
+local function setSpring(active: boolean)
+	if active and not springDecor then
+		local folder = Instance.new("Folder")
+		folder.Name = "SpringDecor"
+		local spot = WorldService.SpotPosition(WorldService.SeasonSpot, 22) + Vector3.new(0, 0.4, 0)
+		Build.Part(folder, { Name = "Trunk", Size = Vector3.new(7, 1.6, 1.6), CFrame = CFrame.new(spot + Vector3.new(0, 3.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(110, 75, 55), Material = Enum.Material.Wood, Shape = Enum.PartType.Cylinder })
+		-- 枝のかわりに、花のかたまり（大小の球）
+		local random = Random.new(3)
+		local blossoms = { { 0, 8.5, 0, 7 }, { -3, 7.5, 1, 4.5 }, { 3, 7.5, -1, 4.5 }, { 1, 10.5, 1.5, 4 }, { -1.5, 9.5, -2, 4 } }
+		for _, b in blossoms do
+			local tint = Color3.fromRGB(250, 190 + random:NextInteger(-10, 10), 210 + random:NextInteger(-10, 10))
+			Build.Part(folder, { Name = "Blossom", Size = Vector3.new(b[4], b[4], b[4]), CFrame = CFrame.new(spot + Vector3.new(b[1], b[2], b[3])), Color = tint, Material = Enum.Material.Grass, Shape = Enum.PartType.Ball, CanCollide = false })
+		end
+		-- 舞う花びら（木のまわりだけ）
+		local emitterPart = Build.Part(folder, { Name = "PetalCloud", Size = Vector3.new(10, 1, 10), CFrame = CFrame.new(spot + Vector3.new(0, 10, 0)), Transparency = 1, CanCollide = false })
+		emitterPart.CanQuery = false
+		local petals = Instance.new("ParticleEmitter")
+		petals.Color = ColorSequence.new(Color3.fromRGB(255, 200, 220))
+		petals.LightEmission = 0.2
+		petals.Size = NumberSequence.new(0.25)
+		petals.Speed = NumberRange.new(1, 2)
+		petals.Acceleration = Vector3.new(0.6, -1.2, 0.3)
+		petals.Lifetime = NumberRange.new(6, 8)
+		petals.Rate = 12
+		petals.Rotation = NumberRange.new(0, 360)
+		petals.RotSpeed = NumberRange.new(-90, 90)
+		petals.SpreadAngle = Vector2.new(60, 60)
+		petals.EmissionDirection = Enum.NormalId.Bottom
+		petals.Parent = emitterPart
+		folder.Parent = workspace
+		springDecor = folder
+	elseif not active and springDecor then
+		springDecor:Destroy()
+		springDecor = nil
+	end
+end
+
 -- 自宅の窓の外に降る雪（窓のすぐ内側から下へ短く降らせて、窓の高さの中だけに見せる）と、冬の夕方の空の色
 local WINTER_WINDOW = Color3.fromRGB(150, 180, 225)
 local function setHomeWindows(parent: Instance?, active: boolean)
@@ -471,6 +510,10 @@ function SeasonService.Start()
 		warn("[SeasonService] バレンタインの飾りの作成に失敗:", errValentine)
 	end
 	local wasSpring = Season.IsActive("spring")
+	local okSpring, errSpring = pcall(setSpring, wasSpring)
+	if not okSpring then
+		warn("[SeasonService] 春の飾りの作成に失敗:", errSpring)
+	end
 	local wasNewYear = Season.IsActive("newyear")
 	local okNewYear, errNewYear = pcall(setNewYear, wasNewYear)
 	if not okNewYear then
@@ -488,7 +531,7 @@ function SeasonService.Start()
 			elseif player.Parent and Season.IsActive("winter") then
 				noticeEvent:FireClient(player, WINTER_NOTE)
 			elseif player.Parent and Season.IsActive("spring") then
-				noticeEvent:FireClient(player, "春のイベント（3/14まで）！ 部品に限定色「さくら」「若葉」、工房に見本も")
+				noticeEvent:FireClient(player, "春のイベント（3/14まで）！ 部品に限定色「さくら」「若葉」、工房に見本、広場にさくらの木")
 			elseif player.Parent and Season.IsActive("valentine") then
 				noticeEvent:FireClient(player, "バレンタイン（2/14まで）！ 部品に限定色「チョコ」「ハートピンク」、工房に見本、広場に大きなハート")
 			end
@@ -557,8 +600,9 @@ function SeasonService.Start()
 				local spring = Season.IsActive("spring")
 				if spring ~= wasSpring then
 					wasSpring = spring
+					setSpring(spring)
 					noticeEvent:FireAllClients(if spring
-						then "春のイベントが始まりました！ 部品に限定色「さくら」「若葉」"
+						then "春のイベントが始まりました！ 部品に限定色「さくら」「若葉」、広場にさくらの木"
 						else "春のイベントはおしまい。解放した限定色はこれからも使えるよ")
 				end
 				local active = Season.IsActive("winter")
