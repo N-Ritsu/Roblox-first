@@ -2,7 +2,7 @@
 -- 今日のおねがい：日本時間の日付ごとに3つ（毎日かわる）。1人でも達成できるものだけ
 -- 進み具合はセーブの today（今日の成績）から数える。どの3つになるかは日付から決まるので、サーバーとクライアントで同じになる
 
-export type Mission = { id: string, text: string, stat: string, target: number }
+export type Mission = { id: string, text: string, stat: string, target: number, from: number? }
 
 local Season = require(script.Parent:WaitForChild("Season"))
 
@@ -23,6 +23,8 @@ Missions.Pool = {
 	{ id = "design1", text = "工房で新しいデザインを1つ保存する", stat = "designed", target = 1 },
 	{ id = "shelf3", text = "陳列台に商品を3回並べる", stat = "shelved", target = 3 },
 	{ id = "home1", text = "自宅にアイテムを1つ飾る", stat = "homed", target = 1 },
+	-- from：その日（日本時間の通し日数）から出す。足した日より前の日のおねがいが変わらないように、新しい種類には必ずつける
+	{ id = "exhibit1", text = "広場の作品コーナーに作品を飾る", stat = "exhibited", target = 1, from = 20791 }, -- 2026-12-04 から
 } :: { Mission }
 
 Missions.ById = {} :: { [string]: Mission }
@@ -68,7 +70,12 @@ end
 
 -- その日のおねがい（同じ種類は1日1つまで）
 function Missions.ForDay(day: number): { Mission }
-	local order = table.clone(Missions.Pool)
+	local order = {}
+	for _, mission in Missions.Pool do
+		if not mission.from or day >= mission.from then
+			table.insert(order, mission)
+		end
+	end
 	local random = Random.new(day * 7919 + 17)
 	for i = #order, 2, -1 do
 		local j = random:NextInteger(1, i)

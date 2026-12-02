@@ -61,6 +61,9 @@ local function claimMission(player: Player, id: any): (boolean, string)
 			all = false
 		end
 	end
+	if profile.missionAllLastDay == day then
+		all = false -- 同じ日に2回数えない（おねがいの種類が増えた日などの念のため）
+	end
 	if all then
 		reward += Missions.AllBonusOn(day)
 		profile.missionAllDays = (tonumber(profile.missionAllDays) or 0) + 1 -- 目標用（全部そろうのは1日1回だけ）

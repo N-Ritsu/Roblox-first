@@ -172,6 +172,8 @@ function ExhibitService.Set(player: Player, index: any, designId: any): (boolean
 		clear(current)
 	end
 	place(index, player, design, designId)
+	DataService.AddTodayStat(profile, "exhibited", 1) -- 今日のおねがい用
+	DataService.Changed(player)
 	return true, "作品コーナーに飾りました！ サーバーにいる間、みんなが見られます"
 end
 
