@@ -93,10 +93,13 @@ local function render()
 			end
 		end
 	end
-	-- 今日の1位 → 商品が並んでいて評判の高い店 の順に上に
+	-- 今日の1位 → ✨の店 → 商品が並んでいて評判の高い店 の順に上に
 	table.sort(entries, function(a, b)
 		if a.top ~= b.top then
 			return a.top -- 今日の1位の店がいちばん上
+		end
+		if a.sparkle ~= b.sparkle then
+			return a.sparkle -- 今日のおねがいを3つかなえた店（✨）がその次
 		end
 		if (a.onSale > 0) ~= (b.onSale > 0) then
 			return a.onSale > 0
