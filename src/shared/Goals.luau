@@ -3,6 +3,7 @@
 -- progress はセーブデータから今の進み具合を数える（サーバーとクライアントの両方で使う）
 
 local Catalog = require(script.Parent:WaitForChild("Catalog"))
+local ShopUpgrades = require(script.Parent:WaitForChild("ShopUpgrades"))
 
 -- season があると、その季節の間だけ一覧に出す（達成済み・受け取り済みならいつでも出す）
 export type Goal = { id: string, text: string, target: number, reward: number, progress: (any) -> number, season: string? }
@@ -76,6 +77,16 @@ Goals.List = {
 	{ id = "front1", text = "店先の飾りを置く（「お店」画面）", target = 1, reward = 30, progress = function(p)
 		local front = p.interior and p.interior.front
 		return if type(front) == "string" and front ~= "None" then 1 else 0
+	end },
+	{ id = "front4", text = "店先の飾りを4種類そろえる", target = 4, reward = 200, progress = function(p)
+		-- 無料の植木鉢と、買った飾りの数（「なし」は数えない）
+		local n = 0
+		for _, entry in ShopUpgrades.FrontDecors do
+			if entry.id ~= "None" and (entry.price == 0 or (p.ownedInterior and p.ownedInterior["front:" .. entry.id])) then
+				n += 1
+			end
+		end
+		return n
 	end },
 	{ id = "orders20", text = "お客さんの注文を20回かなえる", target = 20, reward = 400, progress = function(p)
 		return p.ordersDone or 0
