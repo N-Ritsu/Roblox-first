@@ -196,6 +196,7 @@ render = function()
 		{ kind = "floor", title = "床", list = ShopUpgrades.Floors, current = profile.interior.floor },
 		{ kind = "awning", title = "ひさしの色", list = ShopUpgrades.Awnings, current = profile.interior.awning or "Default" },
 		{ kind = "sign", title = "看板の色", list = ShopUpgrades.Signs, current = profile.interior.sign or "Default" },
+		{ kind = "front", title = "店先の飾り（入口の両わき）", list = ShopUpgrades.FrontDecors, current = profile.interior.front or "None" },
 		{ kind = "homeWall", title = "自宅の壁（お店で買った色も使える）", list = ShopUpgrades.HomeWalls, current = profile.interior.homeWall or "Default" },
 		{ kind = "homeFloor", title = "自宅の床", list = ShopUpgrades.HomeFloors, current = profile.interior.homeFloor or "Default" },
 	}

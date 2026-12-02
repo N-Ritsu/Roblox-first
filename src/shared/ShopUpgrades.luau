@@ -53,8 +53,17 @@ ShopUpgrades.HomeFloors = { { id = "Default", name = "はじめの床", color = 
 for _, entry in ShopUpgrades.Floors do
 	table.insert(ShopUpgrades.HomeFloors, entry)
 end
+-- 店先の飾り（入口の両わきに1つずつ。一年中置ける）。color はボタンの色
+ShopUpgrades.FrontDecors = {
+	{ id = "None", name = "なし", color = Color3.fromRGB(205, 150, 110), price = 0 },
+	{ id = "Plant", name = "植木鉢", color = Color3.fromRGB(90, 170, 90), price = 0 },
+	{ id = "Flowers", name = "花のプランター", color = Color3.fromRGB(240, 130, 170), price = 60 },
+	{ id = "Lantern", name = "ランタン", color = Color3.fromRGB(250, 200, 110), price = 100 },
+	{ id = "Topiary", name = "まるい植木", color = Color3.fromRGB(60, 140, 80), price = 150 },
+} :: { any }
+
 -- 持っているかの記録（ownedInterior のキー）に使う種類名
-ShopUpgrades.OwnedKind = { wall = "wall", floor = "floor", awning = "awning", sign = "sign", homeWall = "wall", homeFloor = "floor" } :: { [string]: string }
+ShopUpgrades.OwnedKind = { wall = "wall", floor = "floor", awning = "awning", sign = "sign", homeWall = "wall", homeFloor = "floor", front = "front" } :: { [string]: string }
 
 -- 自宅の灯り（無料で切り替え）。party は各自の画面で色が移り変わる
 ShopUpgrades.HomeLights = {
@@ -91,6 +100,7 @@ ShopUpgrades.SignById = index(ShopUpgrades.Signs)
 ShopUpgrades.HomeWallById = index(ShopUpgrades.HomeWalls)
 ShopUpgrades.HomeFloorById = index(ShopUpgrades.HomeFloors)
 ShopUpgrades.HomeLightById = index(ShopUpgrades.HomeLights)
+ShopUpgrades.FrontDecorById = index(ShopUpgrades.FrontDecors)
 
 -- 背景色の上で読みやすい文字色
 function ShopUpgrades.TextColorOn(color: Color3): Color3

@@ -293,6 +293,49 @@ local function buildSnowman(plot: PlotService.Plot, parent: Instance)
 	model.Parent = parent
 end
 
+-- 店先の飾り：入口の両わき（正面の壁の前の歩道）。雪だるま・立て看板・お客さんの通り道（入口の幅）と重ならない位置
+ShopService.FrontDecorOffsets = { CFrame.new(-6.9, 0.6, -6.2), CFrame.new(6.9, 0.6, -6.2) }
+local function buildFrontDecor(plot: PlotService.Plot, parent: Instance, id: string)
+	if id == "None" or not ShopUpgrades.FrontDecorById[id] then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = "FrontDecor"
+	local up = CFrame.Angles(0, 0, math.rad(90)) -- 円柱を縦に
+	for _, offset in ShopService.FrontDecorOffsets do
+		local base = plot.origin * offset
+		if id == "Plant" then
+			Build.Part(model, { Name = "Pot", Size = Vector3.new(1.2, 1.3, 1.3), CFrame = base * CFrame.new(0, 0.6, 0) * up, Color = Color3.fromRGB(190, 105, 65), Material = Enum.Material.Slate, Shape = Enum.PartType.Cylinder })
+			Build.Part(model, { Name = "Leaves", Size = Vector3.new(1.7, 1.7, 1.7), CFrame = base * CFrame.new(0, 1.75, 0), Color = Color3.fromRGB(70, 150, 75), Material = Enum.Material.Grass, Shape = Enum.PartType.Ball, CanCollide = false })
+		elseif id == "Flowers" then
+			Build.Part(model, { Name = "Planter", Size = Vector3.new(1.4, 0.9, 1.4), CFrame = base * CFrame.new(0, 0.45, 0), Color = Color3.fromRGB(150, 100, 65), Material = Enum.Material.WoodPlanks })
+			Build.Part(model, { Name = "Soil", Size = Vector3.new(1.2, 0.1, 1.2), CFrame = base * CFrame.new(0, 0.92, 0), Color = Color3.fromRGB(80, 120, 60), Material = Enum.Material.Grass, CanCollide = false })
+			local colors = { Color3.fromRGB(240, 90, 120), Color3.fromRGB(250, 210, 70), Color3.fromRGB(250, 250, 250), Color3.fromRGB(170, 120, 230), Color3.fromRGB(250, 150, 60) }
+			for i = 1, 5 do
+				local angle = i / 5 * math.pi * 2
+				local at = base * CFrame.new(math.cos(angle) * 0.4, 1.2, math.sin(angle) * 0.4)
+				Build.Part(model, { Name = "Stem", Size = Vector3.new(0.08, 0.5, 0.08), CFrame = at * CFrame.new(0, -0.1, 0), Color = Color3.fromRGB(70, 140, 60), CanCollide = false })
+				Build.Part(model, { Name = "Flower", Size = Vector3.new(0.4, 0.4, 0.4), CFrame = at * CFrame.new(0, 0.2, 0), Color = colors[i], Material = Enum.Material.SmoothPlastic, Shape = Enum.PartType.Ball, CanCollide = false })
+			end
+		elseif id == "Lantern" then
+			Build.Part(model, { Name = "Post", Size = Vector3.new(3, 0.3, 0.3), CFrame = base * CFrame.new(0, 1.5, 0) * up, Color = Color3.fromRGB(50, 45, 45), Material = Enum.Material.Metal, Shape = Enum.PartType.Cylinder })
+			Build.Part(model, { Name = "LanternCap", Size = Vector3.new(0.9, 0.2, 0.9), CFrame = base * CFrame.new(0, 3.85, 0), Color = Color3.fromRGB(50, 45, 45), Material = Enum.Material.Metal, CanCollide = false })
+			local glow = Build.Part(model, { Name = "LanternGlow", Size = Vector3.new(0.7, 0.8, 0.7), CFrame = base * CFrame.new(0, 3.35, 0), Color = Color3.fromRGB(255, 210, 130), Material = Enum.Material.Neon, CanCollide = false })
+			local light = Instance.new("PointLight")
+			light.Range = 10
+			light.Brightness = 1
+			light.Color = Color3.fromRGB(255, 205, 140)
+			light.Parent = glow
+		elseif id == "Topiary" then
+			Build.Part(model, { Name = "Pot", Size = Vector3.new(1, 1.2, 1.2), CFrame = base * CFrame.new(0, 0.5, 0) * up, Color = Color3.fromRGB(235, 235, 230), Material = Enum.Material.Marble, Shape = Enum.PartType.Cylinder })
+			Build.Part(model, { Name = "Trunk", Size = Vector3.new(1.4, 0.2, 0.2), CFrame = base * CFrame.new(0, 1.6, 0) * up, Color = Color3.fromRGB(110, 75, 45), Material = Enum.Material.Wood, Shape = Enum.PartType.Cylinder, CanCollide = false })
+			Build.Part(model, { Name = "Leaves", Size = Vector3.new(1.5, 1.5, 1.5), CFrame = base * CFrame.new(0, 2.5, 0), Color = Color3.fromRGB(55, 135, 70), Material = Enum.Material.Grass, Shape = Enum.PartType.Ball, CanCollide = false })
+			Build.Part(model, { Name = "Leaves", Size = Vector3.new(1, 1, 1), CFrame = base * CFrame.new(0, 3.55, 0), Color = Color3.fromRGB(55, 135, 70), Material = Enum.Material.Grass, Shape = Enum.PartType.Ball, CanCollide = false })
+		end
+	end
+	model.Parent = parent
+end
+
 function ShopService.Render(player: Player)
 	local plot = PlotService.Get(player)
 	local profile = DataService.Get(player)
@@ -325,6 +368,7 @@ function ShopService.Render(player: Player)
 	if profile.shopSnowman and Season.IsActive("winter") then
 		buildSnowman(plot, folder)
 	end
+	buildFrontDecor(plot, folder, profile.interior.front or "None")
 	for slot = 1, math.min(ShopService.SlotCount, profile.shelfSlots) do
 		local shelf = profile.shelves[tostring(slot)]
 		local design = shelf and profile.designs[shelf.designId]
@@ -605,6 +649,7 @@ local function setInterior(player: Player, kind: any, id: any): (boolean, string
 		sign = ShopUpgrades.SignById,
 		homeWall = ShopUpgrades.HomeWallById,
 		homeFloor = ShopUpgrades.HomeFloorById,
+		front = ShopUpgrades.FrontDecorById,
 	} :: { [string]: any }
 	local list = if type(kind) == "string" then lists[kind] else nil
 	local entry = list and type(id) == "string" and list[id]
