@@ -141,6 +141,16 @@ local function buildRoofSnow(parent: Instance)
 			Material = Enum.Material.Snow,
 			CanCollide = false,
 		})
+		-- 店の前の歩道（幅30・奥行11.5、上面の高さ0.6）の左右と手前の端にうっすら積もった雪。真ん中は歩けるようにあけておく
+		local edges = {
+			{ Vector3.new(1.4, 0.12, 11.5), CFrame.new(-14.3, 0.66, -10.75) },
+			{ Vector3.new(1.4, 0.12, 11.5), CFrame.new(14.3, 0.66, -10.75) },
+			{ Vector3.new(27.2, 0.12, 1), CFrame.new(0, 0.66, -16) },
+		}
+		for _, edge in edges do
+			local strip = Build.Part(parent, { Name = "SidewalkSnow", Size = edge[1], CFrame = origin * edge[2], Color = SNOW, Material = Enum.Material.Snow, Transparency = 0.15, CanCollide = false })
+			strip.CanQuery = false
+		end
 	end
 end
 
