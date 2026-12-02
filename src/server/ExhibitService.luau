@@ -25,6 +25,30 @@ local slots: { [number]: Slot } = {}
 local lastUse: { [Player]: number } = {}
 -- いいねした人の記録（このサーバーにいる間だけ）。キーは「作者の UserId:デザインID」で、飾り直しても同じ作品には1回まで
 local likedBy: { [string]: { [number]: boolean } } = {}
+-- 今日（日本時間）作品コーナーでもらったいいねの数（このサーバーの中だけ）。作者が抜けても今日の間は残す
+type TodayEntry = { count: number, at: number, author: string, name: string }
+local todayLikes: { [string]: TodayEntry } = {}
+local todayDay = 0
+local todayTopKey: string? = nil
+
+local function currentDay(): number
+	return math.floor((os.time() + 9 * 3600) / 86400) -- DataService.AddToday と同じ日付の区切り
+end
+
+-- 今日いちばんいいねされた作品（同じ数なら先にその数になった方）。なければ nil
+function ExhibitService.TodayTop(): (TodayEntry?, string?)
+	if todayDay ~= currentDay() then
+		return nil, nil
+	end
+	local best: TodayEntry? = nil
+	local bestKey: string? = nil
+	for key, entry in todayLikes do
+		if not best or entry.count > best.count or (entry.count == best.count and entry.at < best.at) then
+			best, bestKey = entry, key
+		end
+	end
+	return best, bestKey
+end
 
 local function slotOf(player: Player): number?
 	for i, slot in slots do
@@ -153,11 +177,36 @@ function ExhibitService.Like(liker: Player, index: number)
 	profile.exhibitLikes = (profile.exhibitLikes or 0) + 1
 	DataService.Changed(slot.player)
 	local design = profile.designs[slot.designId]
+	-- 今日の数（日付が変わっていたら数え直す）
+	local day = currentDay()
+	if todayDay ~= day then
+		todayDay = day
+		todayLikes = {}
+		todayTopKey = nil
+	end
+	local entry = todayLikes[key]
+	if not entry then
+		entry = { count = 0, at = 0, author = slot.player.DisplayName, name = if design then design.name else "作品" }
+		todayLikes[key] = entry
+	end
+	entry.count += 1
+	entry.at = os.clock()
+	if design then
+		entry.name = design.name
+	end
 	if design then
 		setLabel(index, tagText(slot.player, design, slot.designId))
 	end
 	noticeEvent:FireClient(liker, "いいねしました！")
 	noticeEvent:FireClient(slot.player, ("%s さんが作品コーナーの「%s」にいいねしてくれた！"):format(liker.DisplayName, if design then design.name else "作品"))
+	-- 今日の人気No.1が入れかわったら（いいね2つ以上から）、作者に知らせる。広場の掲示板にも出る
+	local top, topKey = ExhibitService.TodayTop()
+	if top and topKey and topKey ~= todayTopKey and top.count >= 2 then
+		todayTopKey = topKey
+		if topKey == key then
+			noticeEvent:FireClient(slot.player, ("「%s」が今日の作品コーナーの人気No.1に！ 広場の掲示板にのりました"):format(entry.name))
+		end
+	end
 end
 
 local function buildPedestals(parent: Instance)
