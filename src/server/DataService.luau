@@ -45,6 +45,8 @@ export type Profile = {
 	valentineSold: number, -- バレンタインの限定色を使った品が売れた数
 	exhibitLikes: number, -- 作品コーナーでもらった「いいね」の数
 	shopSnowman: boolean, -- 冬の間、店の前に雪だるまを置くか
+	exhibitTopCount: number, -- 作品コーナーで今日の人気No.1になった日数
+	exhibitTopDay: number, -- 最後に人気No.1になった日（日本時間の通し日数。同じ日は1回だけ数える）
 	winterGiftDay: number, -- 広場のツリーの下のプレゼントを最後に開けた日（日本時間の通し日数）
 	today: { day: number, sold: number, earned: number, orders: number }, -- 今日（日本時間）の成績
 	lastDaily: number,
@@ -110,6 +112,8 @@ local function defaultProfile(): Profile
 		winterGiftDay = 0,
 		exhibitLikes = 0,
 		shopSnowman = false,
+		exhibitTopCount = 0,
+		exhibitTopDay = 0,
 		valentineSold = 0,
 		today = { day = 0, sold = 0, earned = 0, orders = 0 },
 		lastDaily = 0,

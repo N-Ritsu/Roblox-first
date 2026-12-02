@@ -82,6 +82,9 @@ Goals.List = {
 	{ id = "exhibitLikes10", text = "作品コーナーで「いいね」を10個もらう", target = 10, reward = 200, progress = function(p)
 		return p.exhibitLikes or 0
 	end },
+	{ id = "exhibitTop1", text = "作品コーナーで今日の人気No.1になる", target = 1, reward = 150, progress = function(p)
+		return p.exhibitTopCount or 0
+	end },
 	{ id = "winter10", text = "冬の限定色を使った品を10個売る（冬の間）", target = 10, reward = 300, season = "winter", progress = function(p)
 		return p.winterSold or 0
 	end },

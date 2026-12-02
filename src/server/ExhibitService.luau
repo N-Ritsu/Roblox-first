@@ -226,6 +226,12 @@ function ExhibitService.Like(liker: Player, index: number)
 		todayTopKey = topKey
 		if topKey == key then
 			noticeEvent:FireClient(slot.player, ("「%s」が今日の作品コーナーの人気No.1に！ 広場の掲示板にのりました"):format(entry.name))
+			-- 目標用に、人気No.1になった日を数える（同じ日に何度入れかわっても1回）
+			if (tonumber(profile.exhibitTopDay) or 0) ~= day then
+				profile.exhibitTopDay = day
+				profile.exhibitTopCount = (tonumber(profile.exhibitTopCount) or 0) + 1
+				DataService.Changed(slot.player)
+			end
 		end
 	end
 end
