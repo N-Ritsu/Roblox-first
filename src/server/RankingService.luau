@@ -5,6 +5,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 
 local Net = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Net"))
+local Missions = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Missions"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local Build = require(script.Parent:WaitForChild("Build"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
@@ -13,7 +14,7 @@ local ExhibitService = require(script.Parent:WaitForChild("ExhibitService"))
 
 local RankingService = {}
 
-RankingService.Shown = 5
+RankingService.Shown = 4 -- 板の高さ 300px に収まる行数（見出し56＋30×7＋すき間）
 
 -- 全サーバーのランキング（OrderedDataStore）。掲示板の裏面に表示する。失敗してもゲームは止めない
 RankingService.GlobalInterval = 300 -- 秒（DataStore の回数制限に配慮して5分ごと）
@@ -235,9 +236,11 @@ function RankingService.Start()
 	local todayRow = line(1, "", Color3.fromRGB(255, 175, 215), 30)
 	-- 今日、作品コーナーでいちばんいいねされた作品
 	local exhibitRow = line(2, "", Color3.fromRGB(170, 225, 255), 30)
+	-- 今日、今日のおねがいを3つぜんぶかなえた人の数（このサーバー）
+	local missionRow = line(3, "", Color3.fromRGB(255, 235, 150), 30)
 	local rows = {}
 	for i = 1, RankingService.Shown do
-		rows[i] = line(i + 2, "", Color3.new(1, 1, 1), 30)
+		rows[i] = line(i + 3, "", Color3.new(1, 1, 1), 30)
 	end
 	gui.Parent = board
 	local noticeEvent = Net.Event("Notice")
@@ -269,12 +272,16 @@ function RankingService.Start()
 	local function refresh()
 		local entries = {}
 		local day = math.floor((os.time() + 9 * 3600) / 86400) -- DataService.AddToday と同じ日付の区切り
+		local missionDone = 0
 		local best: Player? = nil
 		local bestName, bestSold, bestEarned = "", 0, 0
 		for _, player in Players:GetPlayers() do
 			local profile = DataService.Get(player)
 			if profile then
 				table.insert(entries, { name = player.DisplayName, sold = profile.stats.sold })
+				if Missions.AllDoneDay(profile) == day then
+					missionDone += 1
+				end
 				local today = profile.today
 				if type(today) == "table" and today.day == day and (today.sold > bestSold or (today.sold == bestSold and today.sold > 0 and today.earned > bestEarned)) then
 					best, bestName, bestSold, bestEarned = player, player.DisplayName, today.sold, today.earned
@@ -285,6 +292,9 @@ function RankingService.Start()
 		exhibitRow.Text = if top and top.count >= 2
 			then ("今日の人気作品：%sさんの「%s」♥%d"):format(top.author, top.name, top.count)
 			else "作品コーナーで「いいね」された作品がここにのるよ"
+		missionRow.Text = if missionDone > 0
+			then ("✨今日のおねがいをぜんぶかなえた人：%d人"):format(missionDone)
+			else "✨今日のおねがい（「目標」画面）をぜんぶかなえよう"
 		todayRow.Text = if best then ("今日いちばん売れた店：%s のお店（%d個）"):format(bestName, bestSold) else "今日はまだだれも売っていません"
 		-- 新しく1位になったら本人に知らせる（ほかにも人がいて、3個以上売れているときだけ）
 		-- 1位の印（王冠・お知らせ）は、ほかにも人がいて3個以上売れているときだけ
