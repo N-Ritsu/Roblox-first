@@ -51,6 +51,7 @@ export type Profile = {
 	today: { day: number, sold: number, earned: number, orders: number, crafted: number, designed: number }, -- 今日（日本時間）の成績
 	missionDay: number, -- 今日のおねがいを受け取った日（日本時間の通し日数）
 	missionClaimed: { [string]: boolean }, -- その日に受け取ったおねがい
+	missionAllDays: number, -- 今日のおねがいを3つぜんぶかなえた日数
 	lastDaily: number,
 	dailyStreak: number,
 	tutorialDone: boolean,
@@ -120,6 +121,7 @@ local function defaultProfile(): Profile
 		today = { day = 0, sold = 0, earned = 0, orders = 0, crafted = 0, designed = 0 },
 		missionDay = 0,
 		missionClaimed = {},
+		missionAllDays = 0,
 		lastDaily = 0,
 		dailyStreak = 0,
 		tutorialDone = false,

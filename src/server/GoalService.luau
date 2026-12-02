@@ -60,6 +60,7 @@ local function claimMission(player: Player, id: any): (boolean, string)
 	end
 	if all then
 		reward += Missions.AllBonus
+		profile.missionAllDays = (tonumber(profile.missionAllDays) or 0) + 1 -- 目標用（全部そろうのは1日1回だけ）
 	end
 	DataService.AddCoins(player, reward)
 	return true, if all

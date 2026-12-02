@@ -88,6 +88,9 @@ Goals.List = {
 		end
 		return n
 	end },
+	{ id = "missions5", text = "今日のおねがいを5日ぶんぜんぶかなえる", target = 5, reward = 300, progress = function(p)
+		return p.missionAllDays or 0
+	end },
 	{ id = "orders20", text = "お客さんの注文を20回かなえる", target = 20, reward = 400, progress = function(p)
 		return p.ordersDone or 0
 	end },
