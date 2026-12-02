@@ -166,6 +166,28 @@ local Templates = {
 			p("Ball", "SnowWhite", "SmoothPlastic", { 1, 1, 1 }, { 0, 0, -0.5 }),
 		},
 	},
+	{
+		name = "鏡もち",
+		season = "newyear",
+		parts = {
+			p("Block", "Brown", "Wood", { 4, 1, 4 }, { 0, -1.5, 0 }),
+			p("Cylinder", "White", "SmoothPlastic", { 1.5, 3.5, 3.5 }, { 0, -0.5, 0 }, UP),
+			p("Cylinder", "White", "SmoothPlastic", { 1.5, 2.5, 2.5 }, { 0, 1, 0 }, UP),
+			p("Ball", "Orange", "SmoothPlastic", { 1, 1, 1 }, { 0, 2, 0 }),
+			p("Block", "Green", "SmoothPlastic", { 1, 0.5, 0.5 }, { 0.5, 2.5, 0 }),
+		},
+	},
+	{
+		name = "こま",
+		season = "newyear",
+		parts = {
+			p("Cylinder", "Red", "SmoothPlastic", { 1, 3, 3 }, { 0, 0, 0 }, UP),
+			p("Cylinder", "Yellow", "SmoothPlastic", { 0.5, 3.5, 3.5 }, { 0, 0, 0 }, UP),
+			p("Cylinder", "Brown", "Wood", { 1, 1.5, 1.5 }, { 0, -1, 0 }, UP),
+			p("Ball", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, -1.5, 0 }),
+			p("Cylinder", "Brown", "Wood", { 1.5, 0.5, 0.5 }, { 0, 1, 0 }, UP),
+		},
+	},
 }
 
 return Templates

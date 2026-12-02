@@ -573,8 +573,9 @@ local function buildDesignList()
 			end
 		end
 		local season = (template :: any).season
-		if season and #missing > 0 and not Season.IsActive(season) then
-			continue -- 季節外の見本は、必要な部品を持っていなければ出さない
+		local hasNeeds = #(needs.shapes or {}) + #(needs.colors or {}) > 0
+		if season and not Season.IsActive(season) and (#missing > 0 or not hasNeeds) then
+			continue -- 季節外の見本は、必要な部品を持っていなければ出さない（必要な部品がない見本は期間中だけ）
 		end
 		local needText = if #missing > 0 then ("（要：%s）"):format(table.concat(missing, "・")) else ""
 		local button = UI.Button(
