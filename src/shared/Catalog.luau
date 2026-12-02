@@ -37,6 +37,9 @@ Catalog.Colors = {
 	{ id = "Beige", name = "ベージュ", color = Color3.fromRGB(225, 205, 170), unlockPrice = 60, value = 1.1 },
 	{ id = "Lime", name = "ライム", color = Color3.fromRGB(170, 230, 70), unlockPrice = 80, value = 1.15 },
 	{ id = "Coral", name = "コーラル", color = Color3.fromRGB(250, 125, 105), unlockPrice = 100, value = 1.2 },
+	{ id = "Wine", name = "ワイン", color = Color3.fromRGB(120, 30, 55), unlockPrice = 100, value = 1.2 },
+	{ id = "Olive", name = "オリーブ", color = Color3.fromRGB(120, 130, 60), unlockPrice = 80, value = 1.15 },
+	{ id = "Lavender", name = "ラベンダー", color = Color3.fromRGB(190, 170, 235), unlockPrice = 100, value = 1.2 },
 	{ id = "SnowWhite", name = "雪白", color = Color3.fromRGB(248, 252, 255), unlockPrice = 150, value = 1.4, season = "winter" },
 	{ id = "Holly", name = "ヒイラギ緑", color = Color3.fromRGB(30, 115, 60), unlockPrice = 150, value = 1.4, season = "winter" },
 	{ id = "Berry", name = "ヒイラギ赤", color = Color3.fromRGB(185, 25, 45), unlockPrice = 150, value = 1.4, season = "winter" },
@@ -61,6 +64,8 @@ Catalog.Materials = {
 	{ id = "Granite", name = "花こう岩", material = Enum.Material.Granite, unlockPrice = 180, value = 1.4 },
 	{ id = "Ice", name = "氷", material = Enum.Material.Ice, unlockPrice = 220, value = 1.5 },
 	{ id = "Foil", name = "ホイル", material = Enum.Material.Foil, unlockPrice = 300, value = 1.7 },
+	{ id = "Grass", name = "草", material = Enum.Material.Grass, unlockPrice = 100, value = 1.25 },
+	{ id = "Slate", name = "スレート", material = Enum.Material.Slate, unlockPrice = 160, value = 1.4 },
 } :: { MaterialEntry }
 
 local function index<T>(list: { T }): { [string]: T }
