@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Season = require(Shared:WaitForChild("Season"))
+local Missions = require(Shared:WaitForChild("Missions"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 
 local DailyService = {}
@@ -49,6 +50,15 @@ local function check(player: Player, profile: any)
 			end
 		end
 	end)
+	-- その日はじめて来た人に、今日のおねがいを知らせる（初めての人はガイドを優先して出さない）
+	if profile.tutorialDone then
+		task.delay(9, function()
+			if player.Parent then
+				-- お知らせは横幅が狭いので短く。中身は「目標」画面で見られる
+				noticeEvent:FireClient(player, ("今日のおねがいが%dつ届いたよ！「目標」画面を見てね"):format(#Missions.ForDay(day)))
+			end
+		end)
+	end
 end
 
 function DailyService.Start()
