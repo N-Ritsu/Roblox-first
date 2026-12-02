@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Goals = require(Shared:WaitForChild("Goals"))
+local Missions = require(Shared:WaitForChild("Missions"))
 local Season = require(Shared:WaitForChild("Season"))
 local Net = require(Shared:WaitForChild("Net"))
 local State = require(script.Parent:WaitForChild("State"))
@@ -20,6 +21,7 @@ local celebrate: (string, number) -> ()
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local claimRemote = Net.Function("ClaimGoal")
+local missionRemote = Net.Function("ClaimMission")
 
 local panel: Frame
 local list: ScrollingFrame
@@ -61,6 +63,92 @@ celebrate = function(text: string, reward: number)
 	end)
 end
 
+local function today(): number
+	return Missions.Day(workspace:GetServerTimeNow())
+end
+
+-- 今日のおねがい（一覧のいちばん上、3つ）
+local function renderMissions(profile: any)
+	local day = today()
+	local missions = Missions.ForDay(day)
+	local claimedCount = 0
+	for _, mission in missions do
+		if Missions.IsClaimed(profile, mission, day) then
+			claimedCount += 1
+		end
+	end
+	UI.Label(list, ("今日のおねがい（毎日かわる・%d/%d）　ぜんぶで +%d"):format(claimedCount, #missions, Missions.AllBonus), {
+		Size = UDim2.new(1, -12, 0, 26),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Color3.fromRGB(200, 110, 30),
+		LayoutOrder = -100,
+	})
+	for i, mission in missions do
+		local claimed = Missions.IsClaimed(profile, mission, day)
+		local progress = math.min(Missions.Progress(profile, mission, day), mission.target)
+		local done = progress >= mission.target
+		local row = UI.Frame(list, {
+			Size = UDim2.new(1, -12, 0, 48),
+			BackgroundColor3 = if claimed then Color3.fromRGB(225, 225, 225) elseif done then Color3.fromRGB(255, 245, 200) else Color3.fromRGB(255, 236, 214),
+			LayoutOrder = -100 + i,
+		})
+		UI.Corner(row, 8)
+		UI.Label(row, mission.text, {
+			Size = UDim2.new(1, -140, 0, 22),
+			Position = UDim2.new(0, 10, 0, 3),
+			TextXAlignment = Enum.TextXAlignment.Left,
+		})
+		local barBack = UI.Frame(row, {
+			Size = UDim2.new(1, -140, 0, 10),
+			Position = UDim2.new(0, 10, 0, 30),
+			BackgroundColor3 = UI.Colors.PanelDark,
+		})
+		UI.Corner(barBack, 5)
+		local fill = UI.Frame(barBack, {
+			Size = UDim2.new(math.clamp(progress / mission.target, 0, 1), 0, 1, 0),
+			BackgroundColor3 = Color3.fromRGB(245, 160, 60),
+		})
+		UI.Corner(fill, 5)
+		if claimed then
+			UI.Label(row, "受け取りずみ", { Size = UDim2.new(0, 120, 0, 36), Position = UDim2.new(1, -126, 0, 6), TextColor3 = UI.Colors.Muted })
+		elseif done then
+			local button = UI.Button(row, ("+%d 受け取る"):format(Missions.Reward), UI.Colors.Coin, {
+				Size = UDim2.new(0, 120, 0, 36),
+				Position = UDim2.new(1, -126, 0, 6),
+				TextColor3 = Color3.fromRGB(110, 70, 20),
+			})
+			button.Activated:Connect(function()
+				if busy then
+					return
+				end
+				busy = true
+				local ok, result, message = pcall(function()
+					return missionRemote:InvokeServer(mission.id)
+				end)
+				busy = false
+				if ok then
+					if result then
+						Sounds.Play("reward")
+					end
+					UI.Toast(playerGui, tostring(message), if result then UI.Colors.Good else UI.Colors.Accent)
+				else
+					UI.Toast(playerGui, "通信に失敗しました", UI.Colors.Accent)
+				end
+			end)
+		else
+			UI.Label(row, ("%d / %d"):format(progress, mission.target), {
+				Size = UDim2.new(0, 120, 0, 36),
+				Position = UDim2.new(1, -126, 0, 6),
+			})
+		end
+	end
+	UI.Label(list, "目標", {
+		Size = UDim2.new(1, -12, 0, 26),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		LayoutOrder = -1,
+	})
+end
+
 local function render()
 	local profile = State.profile
 	if not profile then
@@ -71,6 +159,7 @@ local function render()
 			child:Destroy()
 		end
 	end
+	renderMissions(profile)
 	-- 受け取れるもの → 進行中 → 受け取り済み の順に並べる
 	for i, goal in Goals.List do
 		local claimed = profile.goalsClaimed[goal.id] == true
@@ -216,7 +305,7 @@ function GoalsPanel.Start()
 	end)
 
 	State.Observe(function(profile)
-		local count = Goals.ClaimableCount(profile)
+		local count = Goals.ClaimableCount(profile) + Missions.ClaimableCount(profile, today())
 		badge.Visible = count > 0
 		badge.Text = tostring(count)
 		if panel.Visible then

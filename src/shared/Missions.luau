@@ -1,0 +1,79 @@
+--!strict
+-- 今日のおねがい：日本時間の日付ごとに3つ（毎日かわる）。1人でも達成できるものだけ
+-- 進み具合はセーブの today（今日の成績）から数える。どの3つになるかは日付から決まるので、サーバーとクライアントで同じになる
+
+export type Mission = { id: string, text: string, stat: string, target: number }
+
+local Missions = {}
+
+Missions.Count = 3
+Missions.Reward = 40 -- 1つあたりの報酬コイン
+Missions.AllBonus = 60 -- 3つ全部受け取ったときの追加
+
+Missions.Pool = {
+	{ id = "sell5", text = "商品を5個売る", stat = "sold", target = 5 },
+	{ id = "sell12", text = "商品を12個売る", stat = "sold", target = 12 },
+	{ id = "earn150", text = "今日の売上を150コインにする", stat = "earned", target = 150 },
+	{ id = "earn400", text = "今日の売上を400コインにする", stat = "earned", target = 400 },
+	{ id = "order1", text = "お客さんの注文を1回かなえる", stat = "orders", target = 1 },
+	{ id = "craft3", text = "在庫を3個作る", stat = "crafted", target = 3 },
+	{ id = "craft8", text = "在庫を8個作る", stat = "crafted", target = 8 },
+	{ id = "design1", text = "工房で新しいデザインを1つ保存する", stat = "designed", target = 1 },
+} :: { Mission }
+
+Missions.ById = {} :: { [string]: Mission }
+for _, mission in Missions.Pool do
+	Missions.ById[mission.id] = mission
+end
+
+-- 日本時間の通し日数（DataService.AddToday と同じ区切り）
+function Missions.Day(now: number): number
+	return math.floor((now + 9 * 3600) / 86400)
+end
+
+-- その日のおねがい（同じ種類は1日1つまで）
+function Missions.ForDay(day: number): { Mission }
+	local order = table.clone(Missions.Pool)
+	local random = Random.new(day * 7919 + 17)
+	for i = #order, 2, -1 do
+		local j = random:NextInteger(1, i)
+		order[i], order[j] = order[j], order[i]
+	end
+	local picked = {}
+	local usedStat = {}
+	for _, mission in order do
+		if not usedStat[mission.stat] then
+			usedStat[mission.stat] = true
+			table.insert(picked, mission)
+			if #picked >= Missions.Count then
+				break
+			end
+		end
+	end
+	return picked
+end
+
+function Missions.Progress(profile: any, mission: Mission, day: number): number
+	local today = profile.today
+	if type(today) ~= "table" or today.day ~= day then
+		return 0
+	end
+	return tonumber(today[mission.stat]) or 0
+end
+
+function Missions.IsClaimed(profile: any, mission: Mission, day: number): boolean
+	return profile.missionDay == day and type(profile.missionClaimed) == "table" and profile.missionClaimed[mission.id] == true
+end
+
+-- 受け取れる数
+function Missions.ClaimableCount(profile: any, day: number): number
+	local n = 0
+	for _, mission in Missions.ForDay(day) do
+		if not Missions.IsClaimed(profile, mission, day) and Missions.Progress(profile, mission, day) >= mission.target then
+			n += 1
+		end
+	end
+	return n
+end
+
+return Missions

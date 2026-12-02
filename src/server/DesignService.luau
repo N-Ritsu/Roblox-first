@@ -123,6 +123,7 @@ local function saveDesign(player: Player, raw: any, editId: any): (boolean, stri
 		id = "d" .. profile.nextDesignId
 		profile.nextDesignId += 1
 		profile.stock[id] = 0
+		DataService.AddTodayStat(profile, "designed", 1) -- 今日のおねがい用
 	end
 	profile.designs[id] = design
 	DataService.Changed(player)

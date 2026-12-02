@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Goals = require(Shared:WaitForChild("Goals"))
+local Missions = require(Shared:WaitForChild("Missions"))
 local Net = require(Shared:WaitForChild("Net"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 
@@ -27,7 +28,54 @@ local function claim(player: Player, id: any): (boolean, string)
 	return true, ("「%s」達成！ +%d コイン"):format(goal.text, goal.reward)
 end
 
+-- 今日のおねがいの報酬（3つ全部受け取ると追加でもう少し）
+local function claimMission(player: Player, id: any): (boolean, string)
+	local profile = DataService.Get(player)
+	local mission = type(id) == "string" and Missions.ById[id] or nil
+	if not profile or not mission then
+		return false, "見つかりません"
+	end
+	local day = Missions.Day(os.time())
+	local todays = Missions.ForDay(day)
+	if not table.find(todays, mission) then
+		return false, "今日のおねがいではありません"
+	end
+	if Missions.IsClaimed(profile, mission, day) then
+		return false, "もう受け取りました"
+	end
+	if Missions.Progress(profile, mission, day) < mission.target then
+		return false, "まだ達成していません"
+	end
+	if profile.missionDay ~= day then
+		profile.missionDay = day
+		profile.missionClaimed = {}
+	end
+	profile.missionClaimed[mission.id] = true
+	local reward = Missions.Reward
+	local all = true
+	for _, m in todays do
+		if not profile.missionClaimed[m.id] then
+			all = false
+		end
+	end
+	if all then
+		reward += Missions.AllBonus
+	end
+	DataService.AddCoins(player, reward)
+	return true, if all
+		then ("今日のおねがいをぜんぶかなえた！ +%d コイン（ボーナス込み）"):format(reward)
+		else ("「%s」達成！ +%d コイン"):format(mission.text, reward)
+end
+
 function GoalService.Start()
+	Net.Function("ClaimMission").OnServerInvoke = function(player, id)
+		local ok, a, b = pcall(claimMission, player, id)
+		if not ok then
+			warn("[GoalService] おねがいのエラー:", a)
+			return false, "エラーが起きました"
+		end
+		return a, b
+	end
 	Net.Function("ClaimGoal").OnServerInvoke = function(player, id)
 		local ok, a, b = pcall(claim, player, id)
 		if not ok then

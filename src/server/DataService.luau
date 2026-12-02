@@ -48,7 +48,9 @@ export type Profile = {
 	exhibitTopCount: number, -- 作品コーナーで今日の人気No.1になった日数
 	exhibitTopDay: number, -- 最後に人気No.1になった日（日本時間の通し日数。同じ日は1回だけ数える）
 	winterGiftDay: number, -- 広場のツリーの下のプレゼントを最後に開けた日（日本時間の通し日数）
-	today: { day: number, sold: number, earned: number, orders: number }, -- 今日（日本時間）の成績
+	today: { day: number, sold: number, earned: number, orders: number, crafted: number, designed: number }, -- 今日（日本時間）の成績
+	missionDay: number, -- 今日のおねがいを受け取った日（日本時間の通し日数）
+	missionClaimed: { [string]: boolean }, -- その日に受け取ったおねがい
 	lastDaily: number,
 	dailyStreak: number,
 	tutorialDone: boolean,
@@ -115,7 +117,9 @@ local function defaultProfile(): Profile
 		exhibitTopCount = 0,
 		exhibitTopDay = 0,
 		valentineSold = 0,
-		today = { day = 0, sold = 0, earned = 0, orders = 0 },
+		today = { day = 0, sold = 0, earned = 0, orders = 0, crafted = 0, designed = 0 },
+		missionDay = 0,
+		missionClaimed = {},
 		lastDaily = 0,
 		dailyStreak = 0,
 		tutorialDone = false,
@@ -267,7 +271,8 @@ function DataService.AddCoins(player: Player, amount: number)
 end
 
 -- 今日（日本時間）の成績に足す。日付が変わっていたら0から数え直す
-function DataService.AddToday(profile: Profile, sold: number, earned: number, orders: number)
+-- 日付が変わっていたら今日の成績を0に戻す
+local function freshToday(profile: Profile): any
 	local day = math.floor((os.time() + 9 * 3600) / 86400)
 	local today = profile.today
 	if today.day ~= day then
@@ -275,7 +280,20 @@ function DataService.AddToday(profile: Profile, sold: number, earned: number, or
 		today.sold = 0
 		today.earned = 0
 		today.orders = 0
+		today.crafted = 0
+		today.designed = 0
 	end
+	return today
+end
+
+-- 今日の成績のほかの数（"crafted" 作った在庫の数・"designed" 新しく保存したデザインの数）
+function DataService.AddTodayStat(profile: Profile, stat: string, amount: number)
+	local today = freshToday(profile)
+	today[stat] = (tonumber(today[stat]) or 0) + amount
+end
+
+function DataService.AddToday(profile: Profile, sold: number, earned: number, orders: number)
+	local today = freshToday(profile)
 	today.sold += sold
 	today.earned += earned
 	today.orders += orders

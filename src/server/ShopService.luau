@@ -474,6 +474,7 @@ local function craft(player: Player, designId: any, count: any): (boolean, strin
 		return false, ("コインが足りません（%d コイン必要）"):format(cost)
 	end
 	profile.stock[designId] = current + count
+	DataService.AddTodayStat(profile, "crafted", count) -- 今日のおねがい用
 	DataService.Changed(player)
 	ShopService.Render(player)
 	return true, ("%d個作りました（-%d コイン）"):format(count, cost)
