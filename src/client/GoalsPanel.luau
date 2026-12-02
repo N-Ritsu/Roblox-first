@@ -77,9 +77,9 @@ local function renderMissions(profile: any)
 			claimedCount += 1
 		end
 	end
-	local header = ("今日のおねがい（毎日かわる・%d/%d）　ぜんぶで +%d"):format(claimedCount, #missions, Missions.AllBonusOn(day))
+	local header = ("今日のおねがい %d/%d　ぜんぶで +%d"):format(claimedCount, #missions, Missions.AllBonusOn(day))
 	if Missions.IsNewYear(day) then
-		header = ("🎍お正月は報酬%d倍！（%d/%d）　ぜんぶで +%d"):format(Missions.NewYearRate, claimedCount, #missions, Missions.AllBonusOn(day))
+		header = ("🎍お正月は報酬%d倍！ %d/%d　ぜんぶで +%d"):format(Missions.NewYearRate, claimedCount, #missions, Missions.AllBonusOn(day))
 	end
 	local streak = Missions.CurrentStreak(profile, day)
 	if streak > 0 then
