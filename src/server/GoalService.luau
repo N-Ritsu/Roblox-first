@@ -51,7 +51,7 @@ local function claimMission(player: Player, id: any): (boolean, string)
 		profile.missionClaimed = {}
 	end
 	profile.missionClaimed[mission.id] = true
-	local reward = Missions.Reward
+	local reward = Missions.RewardOn(day)
 	local all = true
 	for _, m in todays do
 		if not profile.missionClaimed[m.id] then
@@ -59,7 +59,7 @@ local function claimMission(player: Player, id: any): (boolean, string)
 		end
 	end
 	if all then
-		reward += Missions.AllBonus
+		reward += Missions.AllBonusOn(day)
 		profile.missionAllDays = (tonumber(profile.missionAllDays) or 0) + 1 -- 目標用（全部そろうのは1日1回だけ）
 	end
 	DataService.AddCoins(player, reward)

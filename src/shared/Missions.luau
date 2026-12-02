@@ -4,6 +4,8 @@
 
 export type Mission = { id: string, text: string, stat: string, target: number }
 
+local Season = require(script.Parent:WaitForChild("Season"))
+
 local Missions = {}
 
 Missions.Count = 3
@@ -31,6 +33,24 @@ end
 -- 日本時間の通し日数（DataService.AddToday と同じ区切り）
 function Missions.Day(now: number): number
 	return math.floor((now + 9 * 3600) / 86400)
+end
+
+-- お正月（1/1〜1/7）は報酬が多め。日付（通し日数）から決めるので、サーバーとクライアントで同じ
+Missions.NewYearRate = 2
+
+function Missions.IsNewYear(day: number): boolean
+	local t = os.date("!*t", day * 86400) :: any
+	return Season.IsActiveOn("newyear", t.month, t.day)
+end
+
+-- その日の1つあたりの報酬
+function Missions.RewardOn(day: number): number
+	return if Missions.IsNewYear(day) then Missions.Reward * Missions.NewYearRate else Missions.Reward
+end
+
+-- その日の3つ全部の追加
+function Missions.AllBonusOn(day: number): number
+	return if Missions.IsNewYear(day) then Missions.AllBonus * Missions.NewYearRate else Missions.AllBonus
 end
 
 -- その日のおねがい（同じ種類は1日1つまで）

@@ -55,7 +55,11 @@ local function check(player: Player, profile: any)
 		task.delay(9, function()
 			if player.Parent then
 				-- お知らせは横幅が狭いので短く。中身は「目標」画面で見られる
-				noticeEvent:FireClient(player, ("今日のおねがいが%dつ届いたよ！「目標」画面を見てね"):format(#Missions.ForDay(day)))
+				local text = ("今日のおねがいが%dつ届いたよ！「目標」画面を見てね"):format(#Missions.ForDay(day))
+				if Missions.IsNewYear(day) then
+					text = ("🎍お正月は今日のおねがいの報酬が%d倍！「目標」画面を見てね"):format(Missions.NewYearRate)
+				end
+				noticeEvent:FireClient(player, text)
 			end
 		end)
 	end

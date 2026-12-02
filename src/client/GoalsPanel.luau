@@ -77,7 +77,11 @@ local function renderMissions(profile: any)
 			claimedCount += 1
 		end
 	end
-	UI.Label(list, ("今日のおねがい（毎日かわる・%d/%d）　ぜんぶで +%d"):format(claimedCount, #missions, Missions.AllBonus), {
+	local header = ("今日のおねがい（毎日かわる・%d/%d）　ぜんぶで +%d"):format(claimedCount, #missions, Missions.AllBonusOn(day))
+	if Missions.IsNewYear(day) then
+		header = ("🎍お正月は報酬%d倍！（%d/%d）　ぜんぶで +%d"):format(Missions.NewYearRate, claimedCount, #missions, Missions.AllBonusOn(day))
+	end
+	UI.Label(list, header, {
 		Size = UDim2.new(1, -12, 0, 26),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Color3.fromRGB(200, 110, 30),
@@ -112,7 +116,7 @@ local function renderMissions(profile: any)
 		if claimed then
 			UI.Label(row, "受け取りずみ", { Size = UDim2.new(0, 120, 0, 36), Position = UDim2.new(1, -126, 0, 6), TextColor3 = UI.Colors.Muted })
 		elseif done then
-			local button = UI.Button(row, ("+%d 受け取る"):format(Missions.Reward), UI.Colors.Coin, {
+			local button = UI.Button(row, ("+%d 受け取る"):format(Missions.RewardOn(day)), UI.Colors.Coin, {
 				Size = UDim2.new(0, 120, 0, 36),
 				Position = UDim2.new(1, -126, 0, 6),
 				TextColor3 = Color3.fromRGB(110, 70, 20),
