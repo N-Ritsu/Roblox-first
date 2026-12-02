@@ -343,6 +343,7 @@ CustomerService.HatsuuriSpeed = 1.25 -- 初売り（1/1〜1/3）はお客さん�
 CustomerService.SantaChance = 0.05
 CustomerService.SantaBonus = 2
 CustomerService.WinterLineChance = 0.35
+CustomerService.FrontLineChance = 0.3 -- 店先の飾りを見てひとこと言う確率
 -- バレンタインのお客さん（2/1〜2/14）。バレンタインの限定色を使った品が大好き
 CustomerService.ValentineChance = 0.08
 CustomerService.ValentineBonus = 1.8
@@ -470,10 +471,23 @@ local function visit(plot: PlotService.Plot, owner: Player, ctx: { model: Model?
 		-- 好みのないふつうのお客さんは、冬の間ときどき冬のひとこと（雰囲気づくりだけで、買い方は変わらない）
 		say(customer, WINTER_LINES[random:NextInteger(1, #WINTER_LINES)])
 	end
+	local spoke = customer.bubble.Visible
 	if not go(side * 2, 0.6, -10) then
 		return finish()
 	end
 	say(customer, nil)
+	-- 店先の飾りがあれば、ときどき近い方の飾りを見てひとこと（まだ何も言っていないお客さんだけ。雰囲気づくりで買い方は変わらない）
+	local ownerData = DataService.Get(owner)
+	local decor = ownerData and ShopUpgrades.FrontDecorById[ownerData.interior.front or "None"]
+	if not spoke and decor and decor.lines and random:NextNumber() < CustomerService.FrontLineChance then
+		customer.facing = world(ShopService.FrontDecorOffsets[if side < 0 then 1 else 2].Position) - customer.position
+		place(customer, 0)
+		say(customer, decor.lines[random:NextInteger(1, #decor.lines)])
+		if not pause(1.6, isValid) then
+			return finish()
+		end
+		say(customer, nil)
+	end
 
 	-- 在庫のある棚を選ぶ
 	local profile = DataService.Get(owner)
