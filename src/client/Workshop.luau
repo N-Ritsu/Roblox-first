@@ -359,6 +359,33 @@ local function buildControls()
 		scaleAll(0.8)
 	end)
 
+	-- 作品全体をまとめてずらす（形は変わらない。位置の上限（±3）に届いて部品を足せないときに場所をあける）
+	if #parts > 1 then
+		local moveGrid = section("全体をずらす", UDim2.new(0, 72, 0, 32))
+		local function moveAll(axis: number, delta: number)
+			for _, p in parts do
+				if math.abs(p.pos[axis] + delta) > ItemBuilder.PosLimit then
+					toast("端に届いている部品があるので、これ以上ずらせません")
+					return
+				end
+			end
+			local moved = deepCopy(parts)
+			for _, p in moved do
+				p.pos[axis] += delta
+			end
+			editing.parts = moved
+			refresh()
+		end
+		for axis, label in { "左右", "上下", "前後" } do
+			choiceButton(moveGrid, label .. " −", false, true, axis * 2 - 1, function()
+				moveAll(axis, -ItemBuilder.Step)
+			end)
+			choiceButton(moveGrid, label .. " ＋", false, true, axis * 2, function()
+				moveAll(axis, ItemBuilder.Step)
+			end)
+		end
+	end
+
 	-- 形
 	local shapeGrid = section("形")
 	for i, shape in Catalog.Shapes do
