@@ -16,6 +16,7 @@ local services = {
 	"GoalService",
 	"SeasonService",
 	"TravelService",
+	"ExhibitService",
 }
 
 for _, name in services do

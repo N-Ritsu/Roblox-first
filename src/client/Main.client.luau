@@ -14,6 +14,7 @@ local modules = {
 	"Guide",
 	"HomePanel",
 	"DecorFun",
+	"ExhibitPanel",
 	"Prompts", -- Plots を待つので最後
 }
 

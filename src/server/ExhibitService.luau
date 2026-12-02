@@ -1,0 +1,188 @@
+--!strict
+-- 広場の「みんなの作品コーナー」：噴水のまわりの展示台6つに、各自1つまで自分の作品を飾れる
+-- 飾っているのはサーバーにいる間だけ（セーブしない）。見た目だけで在庫は減らない
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared:WaitForChild("Net"))
+local ItemBuilder = require(Shared:WaitForChild("ItemBuilder"))
+local Build = require(script.Parent:WaitForChild("Build"))
+local DataService = require(script.Parent:WaitForChild("DataService"))
+
+local ExhibitService = {}
+
+ExhibitService.Count = 6
+ExhibitService.Radius = 10.5 -- 噴水（半径8）と通行人の道（半径12〜）の間
+ExhibitService.ItemSize = 3
+
+type Slot = { player: Player, designId: string, model: Model }
+
+local pedestals: { BasePart } = {}
+local slots: { [number]: Slot } = {}
+local lastUse: { [Player]: number } = {}
+
+local function slotOf(player: Player): number?
+	for i, slot in slots do
+		if slot.player == player then
+			return i
+		end
+	end
+	return nil
+end
+
+local function setLabel(index: number, text: string)
+	local pedestal = pedestals[index]
+	local gui = pedestal:FindFirstChild("NameTag")
+	local label = gui and gui:FindFirstChild("Text")
+	if label and label:IsA("TextLabel") then
+		label.Text = text
+		label.Visible = text ~= ""
+	end
+end
+
+local function clear(index: number)
+	local slot = slots[index]
+	if slot then
+		slot.model:Destroy()
+		slots[index] = nil
+	end
+	local pedestal = pedestals[index]
+	pedestal:SetAttribute("OwnerUserId", nil)
+	local prompt = pedestal:FindFirstChild("ExhibitPrompt")
+	if prompt and prompt:IsA("ProximityPrompt") then
+		prompt.ObjectText = "みんなの作品コーナー"
+	end
+	setLabel(index, "")
+end
+
+local function place(index: number, player: Player, design: any, designId: string)
+	clear(index)
+	local pedestal = pedestals[index]
+	local model = ItemBuilder.BuildFitted(design, ExhibitService.ItemSize)
+	model:PivotTo(pedestal.CFrame * CFrame.new(0, pedestal.Size.Y / 2 + 0.05, 0))
+	model.Parent = pedestal.Parent
+	slots[index] = { player = player, designId = designId, model = model }
+	pedestal:SetAttribute("OwnerUserId", player.UserId)
+	local prompt = pedestal:FindFirstChild("ExhibitPrompt")
+	if prompt and prompt:IsA("ProximityPrompt") then
+		prompt.ObjectText = ("%s さんの作品"):format(player.DisplayName)
+	end
+	setLabel(index, ("%sさんの「%s」"):format(player.DisplayName, design.name)) -- 名前は保存時にフィルター済み
+end
+
+-- 飾る（designId が nil なら片付ける）
+function ExhibitService.Set(player: Player, index: any, designId: any): (boolean, string)
+	local now = os.clock()
+	if now - (lastUse[player] or 0) < 1 then
+		return false, "少し待ってからもう一度"
+	end
+	lastUse[player] = now
+	if type(index) ~= "number" or index ~= math.floor(index) or index < 1 or index > ExhibitService.Count then
+		return false, "その展示台は使えません"
+	end
+	local slot = slots[index]
+	if slot and slot.player ~= player then
+		return false, "ほかの人の作品が飾られています"
+	end
+	if designId == nil then
+		if slot then
+			clear(index)
+			return true, "片付けました"
+		end
+		return false, "飾っている作品はありません"
+	end
+	local profile = DataService.Get(player)
+	if not profile or type(designId) ~= "string" then
+		return false, "データを読み込み中です"
+	end
+	local design = profile.designs[designId]
+	if not design or design.boughtFrom then
+		return false, "自分で作った作品だけ飾れます"
+	end
+	-- 1人1つまで：ほかの台に飾っていたら片付けてから
+	local current = slotOf(player)
+	if current and current ~= index then
+		clear(current)
+	end
+	place(index, player, design, designId)
+	return true, "作品コーナーに飾りました！ サーバーにいる間、みんなが見られます"
+end
+
+local function buildPedestals(parent: Instance)
+	for i = 1, ExhibitService.Count do
+		local angle = (i - 0.5) / ExhibitService.Count * math.pi * 2 -- ベンチと同じ向き（店への通り道をよける）
+		local position = Vector3.new(math.sin(angle) * ExhibitService.Radius, 0, math.cos(angle) * ExhibitService.Radius)
+		local facing = CFrame.lookAt(position, Vector3.new(position.X * 2, 0, position.Z * 2)) -- 外側を向く
+		Build.Part(parent, { Name = "ExhibitBase", Size = Vector3.new(3, 0.4, 3), CFrame = facing * CFrame.new(0, 0.6, 0), Color = Color3.fromRGB(120, 85, 60), Material = Enum.Material.Wood })
+		local pedestal = Build.Part(parent, { Name = "Pedestal" .. i, Size = Vector3.new(2.4, 2.2, 2.4), CFrame = facing * CFrame.new(0, 1.9, 0), Color = Color3.fromRGB(240, 235, 225), Material = Enum.Material.Marble })
+		pedestal:SetAttribute("ExhibitIndex", i)
+		pedestals[i] = pedestal
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "ExhibitPrompt"
+		prompt.ActionText = "作品を飾る"
+		prompt.ObjectText = "みんなの作品コーナー"
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 8
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = pedestal
+		-- 名札（台の上、作品より上）
+		local gui = Instance.new("BillboardGui")
+		gui.Name = "NameTag"
+		gui.Size = UDim2.new(0, 190, 0, 26)
+		gui.StudsOffset = Vector3.new(0, 1.1 + ExhibitService.ItemSize + 0.8, 0)
+		gui.MaxDistance = 60
+		local label = Instance.new("TextLabel")
+		label.Name = "Text"
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundColor3 = Color3.fromRGB(255, 250, 235)
+		label.BackgroundTransparency = 0.15
+		label.TextColor3 = Color3.fromRGB(70, 55, 40)
+		label.Font = Enum.Font.GothamBold
+		label.TextScaled = true
+		label.Visible = false
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 8)
+		corner.Parent = label
+		label.Parent = gui
+		gui.Parent = pedestal
+	end
+end
+
+function ExhibitService.Start()
+	local folder = Instance.new("Folder")
+	folder.Name = "Exhibits"
+	buildPedestals(folder)
+	folder.Parent = workspace
+
+	local pickEvent = Net.Event("ExhibitPick")
+	local setRemote = Net.Function("SetExhibit")
+	for i, pedestal in pedestals do
+		local prompt = pedestal:FindFirstChild("ExhibitPrompt") :: ProximityPrompt
+		prompt.Triggered:Connect(function(player)
+			local slot = slots[i]
+			if slot and slot.player ~= player then
+				return -- ほかの人の台（クライアント側でもプロンプトを隠している）
+			end
+			pickEvent:FireClient(player, i, slot ~= nil)
+		end)
+	end
+	setRemote.OnServerInvoke = function(player, index, designId)
+		local ok, result, message = pcall(ExhibitService.Set, player, index, designId)
+		if not ok then
+			warn("[ExhibitService] エラー:", result)
+			return false, "うまくいきませんでした"
+		end
+		return result, message
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		lastUse[player] = nil
+		local index = slotOf(player)
+		if index then
+			clear(index)
+		end
+	end)
+end
+
+return ExhibitService
