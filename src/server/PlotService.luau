@@ -184,6 +184,15 @@ local function buildHome(model: Model, origin: CFrame, accent: Color3)
 	-- 飾り台
 	local spot = PlotService.HomeShowcaseSpot
 	Build.Part(home, { Name = "ShowcaseBase", Size = Vector3.new(3.4, 0.3, 3.4), CFrame = at(spot.X, 0.15, spot.Z), Color = Color3.fromRGB(120, 85, 60), Material = Enum.Material.Wood })
+	-- 天井から飾り台を照らすスポットライト
+	local fixture = Build.Part(home, { Name = "ShowcaseLamp", Size = Vector3.new(1.2, 0.4, 1.2), CFrame = at(spot.X, 14, spot.Z), Color = Color3.fromRGB(255, 245, 220), Material = Enum.Material.Neon, CanCollide = false })
+	local spotLight = Instance.new("SpotLight")
+	spotLight.Face = Enum.NormalId.Bottom
+	spotLight.Angle = 45
+	spotLight.Range = 16
+	spotLight.Brightness = 2.5
+	spotLight.Color = Color3.fromRGB(255, 240, 210)
+	spotLight.Parent = fixture
 	Build.Part(home, { Name = "Showcase", Size = Vector3.new(2.8, PlotService.HomeShowcaseHeight - 0.3, 2.8), CFrame = at(spot.X, 0.3 + (PlotService.HomeShowcaseHeight - 0.3) / 2, spot.Z), Color = Color3.fromRGB(245, 240, 232), Material = Enum.Material.Marble })
 
 	-- 壁かけの棚板
