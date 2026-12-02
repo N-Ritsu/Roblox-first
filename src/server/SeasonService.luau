@@ -470,6 +470,7 @@ function SeasonService.Start()
 	if not okValentine then
 		warn("[SeasonService] バレンタインの飾りの作成に失敗:", errValentine)
 	end
+	local wasSpring = Season.IsActive("spring")
 	local wasNewYear = Season.IsActive("newyear")
 	local okNewYear, errNewYear = pcall(setNewYear, wasNewYear)
 	if not okNewYear then
@@ -486,6 +487,8 @@ function SeasonService.Start()
 					else "あけましておめでとう！ 広場に門松が立っています（冬のイベントも1/7まで）")
 			elseif player.Parent and Season.IsActive("winter") then
 				noticeEvent:FireClient(player, WINTER_NOTE)
+			elseif player.Parent and Season.IsActive("spring") then
+				noticeEvent:FireClient(player, "春のイベント（3/14まで）！ 部品に限定色「さくら」「若葉」、工房に見本も")
 			elseif player.Parent and Season.IsActive("valentine") then
 				noticeEvent:FireClient(player, "バレンタイン（2/14まで）！ 部品に限定色「チョコ」「ハートピンク」、工房に見本、広場に大きなハート")
 			end
@@ -550,6 +553,13 @@ function SeasonService.Start()
 					else
 						noticeEvent:FireAllClients("バレンタインはおしまい。解放した限定色はこれからも使えるよ")
 					end
+				end
+				local spring = Season.IsActive("spring")
+				if spring ~= wasSpring then
+					wasSpring = spring
+					noticeEvent:FireAllClients(if spring
+						then "春のイベントが始まりました！ 部品に限定色「さくら」「若葉」"
+						else "春のイベントはおしまい。解放した限定色はこれからも使えるよ")
 				end
 				local active = Season.IsActive("winter")
 				if active ~= wasActive then

@@ -31,6 +31,10 @@ function Season.IsActiveOn(season: string, month: number, day: number): boolean
 	if season == "valentine" then
 		return month == 2 and day <= 14
 	end
+	-- 春（ひなまつり〜ホワイトデー）：3月1日〜14日
+	if season == "spring" then
+		return month == 3 and day <= 14
+	end
 	-- 大みそか：12月31日
 	if season == "omisoka" then
 		return month == 12 and day == 31

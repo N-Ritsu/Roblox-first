@@ -212,6 +212,31 @@ local Templates = {
 			p("Block", "White", "SmoothPlastic", { 4, 0.5, 0.5 }, { 0, 0, -1.5 }),
 		},
 	},
+	{
+		name = "さくらの木",
+		needs = { colors = { "Sakura" } },
+		season = "spring",
+		parts = {
+			p("Cylinder", "Brown", "Wood", { 2.5, 1, 1 }, { 0, -2, 0 }, UP),
+			p("Ball", "Sakura", "Plastic", { 3, 3, 3 }, { 0, 0.5, 0 }),
+			p("Ball", "Sakura", "Plastic", { 2, 2, 2 }, { -1.5, 0, 0.5 }),
+			p("Ball", "Sakura", "Plastic", { 2, 2, 2 }, { 1.5, 0, -0.5 }),
+			p("Ball", "Sakura", "Plastic", { 2, 2, 2 }, { 0, 1.5, 1 }),
+		},
+	},
+	{
+		name = "ひなだん",
+		needs = { colors = { "Sakura", "Wakaba" } },
+		season = "spring",
+		parts = {
+			p("Block", "Red", "Plastic", { 4, 1, 3 }, { 0, -1.5, 0 }),
+			p("Block", "Red", "Plastic", { 3, 1, 2 }, { 0, -0.5, 0.5 }),
+			p("Block", "Red", "Plastic", { 2, 1, 1 }, { 0, 0.5, 1 }),
+			p("Ball", "Sakura", "SmoothPlastic", { 1, 1, 1 }, { -0.5, 1.5, 1 }),
+			p("Ball", "Blue", "SmoothPlastic", { 1, 1, 1 }, { 0.5, 1.5, 1 }),
+			p("Ball", "Wakaba", "SmoothPlastic", { 1, 1, 1 }, { 1, 0.5, 0 }),
+		},
+	},
 }
 
 return Templates

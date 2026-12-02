@@ -41,6 +41,8 @@ Catalog.Colors = {
 	{ id = "Holly", name = "ヒイラギ緑", color = Color3.fromRGB(30, 115, 60), unlockPrice = 150, value = 1.4, season = "winter" },
 	{ id = "Berry", name = "ヒイラギ赤", color = Color3.fromRGB(185, 25, 45), unlockPrice = 150, value = 1.4, season = "winter" },
 	{ id = "Choco", name = "チョコ", color = Color3.fromRGB(95, 55, 35), unlockPrice = 150, value = 1.4, season = "valentine" },
+	{ id = "Sakura", name = "さくら", color = Color3.fromRGB(250, 195, 215), unlockPrice = 150, value = 1.4, season = "spring" },
+	{ id = "Wakaba", name = "若葉", color = Color3.fromRGB(160, 210, 90), unlockPrice = 150, value = 1.4, season = "spring" },
 	{ id = "HeartPink", name = "ハートピンク", color = Color3.fromRGB(240, 85, 140), unlockPrice = 150, value = 1.4, season = "valentine" },
 } :: { ColorEntry }
 
