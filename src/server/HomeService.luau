@@ -16,7 +16,7 @@ local HomeService = {}
 local evictVisitors: (plot: any, owner: Player?) -> ()
 
 local lastRequest: { [Player]: number } = {}
-HomeService.ShowcaseSize = 6 -- 飾り台に置いたアイテムの大きさ（一番長い辺）
+HomeService.ShowcaseSize = 5 -- 飾り台に置いたアイテムの大きさ（一番長い辺）
 HomeService.MaxLikers = 200 -- いいねした人の記録の上限（同じ人は1回まで）
 
 
