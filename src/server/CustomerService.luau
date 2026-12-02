@@ -497,6 +497,9 @@ local function visit(plot: PlotService.Plot, owner: Player, ctx: { model: Model?
 				profile.stock[shelf.designId] = stock - 1
 				profile.stats.sold += 1
 				ShopService.RecordSale(profile, shelf.designId, 1)
+				if kind == "santa" then
+					profile.santaSold = (profile.santaSold or 0) + 1 -- 冬の目標「サンタさんに3回売る」
+				end
 				profile.stats.earned += shelf.price
 				DataService.AddToday(profile, 1, shelf.price, 0)
 				DataService.AddCoins(owner, shelf.price)

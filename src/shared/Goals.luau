@@ -82,6 +82,9 @@ Goals.List = {
 	{ id = "winter10", text = "冬の限定色を使った品を10個売る（冬の間）", target = 10, reward = 300, season = "winter", progress = function(p)
 		return p.winterSold or 0
 	end },
+	{ id = "santa3", text = "サンタさんに3回売る（冬の間）", target = 3, reward = 200, season = "winter", progress = function(p)
+		return p.santaSold or 0
+	end },
 	{ id = "sold200", text = "商品を200個売る", target = 200, reward = 400, progress = sold },
 	{ id = "earned5000", text = "売上を合計5000コインにする", target = 5000, reward = 500, progress = earned },
 } :: { Goal }
