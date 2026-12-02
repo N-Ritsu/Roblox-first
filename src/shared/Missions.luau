@@ -53,6 +53,19 @@ function Missions.AllBonusOn(day: number): number
 	return if Missions.IsNewYear(day) then Missions.AllBonus * Missions.NewYearRate else Missions.AllBonus
 end
 
+-- 3日続けてぜんぶかなえると、3日目（6日目、9日目…）のボーナスにおまけ
+Missions.StreakEvery = 3
+Missions.StreakBonus = 100
+
+-- 今つながっている連続日数（昨日か今日にぜんぶかなえていなければ0）
+function Missions.CurrentStreak(profile: any, day: number): number
+	local last = tonumber(profile.missionAllLastDay) or 0
+	if last ~= day and last ~= day - 1 then
+		return 0
+	end
+	return tonumber(profile.missionAllStreak) or 0
+end
+
 -- その日のおねがい（同じ種類は1日1つまで）
 function Missions.ForDay(day: number): { Mission }
 	local order = table.clone(Missions.Pool)

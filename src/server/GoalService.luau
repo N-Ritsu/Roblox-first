@@ -54,6 +54,7 @@ local function claimMission(player: Player, id: any): (boolean, string)
 	profile.missionClaimed[mission.id] = true
 	local reward = Missions.RewardOn(day)
 	local all = true
+	local streakBonus = false
 	for _, m in todays do
 		if not profile.missionClaimed[m.id] then
 			all = false
@@ -62,6 +63,14 @@ local function claimMission(player: Player, id: any): (boolean, string)
 	if all then
 		reward += Missions.AllBonusOn(day)
 		profile.missionAllDays = (tonumber(profile.missionAllDays) or 0) + 1 -- 目標用（全部そろうのは1日1回だけ）
+		-- 連続日数（昨日もぜんぶかなえていれば続く）。3日ごとにおまけ
+		local streak = if profile.missionAllLastDay == day - 1 then (tonumber(profile.missionAllStreak) or 0) + 1 else 1
+		profile.missionAllStreak = streak
+		profile.missionAllLastDay = day
+		if streak % Missions.StreakEvery == 0 then
+			reward += Missions.StreakBonus
+			streakBonus = true
+		end
 		local plot = PlotService.Get(player)
 		if plot then
 			plot.model:SetAttribute("MissionsDoneDay", day) -- お店めぐりの一覧で✨
@@ -69,7 +78,9 @@ local function claimMission(player: Player, id: any): (boolean, string)
 	end
 	DataService.AddCoins(player, reward)
 	return true, if all
-		then ("今日のおねがいをぜんぶかなえた！ +%d コイン（ボーナス込み）"):format(reward)
+		then (if streakBonus
+			then ("%d日続けてぜんぶかなえた！ +%d コイン（連続のおまけ込み）"):format(profile.missionAllStreak, reward)
+			else ("今日のおねがいをぜんぶかなえた！ +%d コイン（ボーナス込み）"):format(reward))
 		else ("「%s」達成！ +%d コイン"):format(mission.text, reward)
 end
 

@@ -81,6 +81,10 @@ local function renderMissions(profile: any)
 	if Missions.IsNewYear(day) then
 		header = ("🎍お正月は報酬%d倍！（%d/%d）　ぜんぶで +%d"):format(Missions.NewYearRate, claimedCount, #missions, Missions.AllBonusOn(day))
 	end
+	local streak = Missions.CurrentStreak(profile, day)
+	if streak > 0 then
+		header ..= ("　🔥%d日連続"):format(streak)
+	end
 	UI.Label(list, header, {
 		Size = UDim2.new(1, -12, 0, 26),
 		TextXAlignment = Enum.TextXAlignment.Left,
