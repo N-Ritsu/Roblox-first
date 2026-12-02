@@ -93,6 +93,7 @@ local function watchPedestal(pedestal: Instance)
 		return
 	end
 	local like = pedestal:WaitForChild("ExhibitLikePrompt", 10)
+	local visit = pedestal:WaitForChild("ExhibitVisitPrompt", 10)
 	local function refresh()
 		local owner = pedestal:GetAttribute("OwnerUserId")
 		prompt.Enabled = owner == nil or owner == player.UserId
@@ -100,6 +101,9 @@ local function watchPedestal(pedestal: Instance)
 		-- いいねは、ほかの人の作品が飾られているときだけ
 		if like and like:IsA("ProximityPrompt") then
 			like.Enabled = owner ~= nil and owner ~= player.UserId
+		end
+		if visit and visit:IsA("ProximityPrompt") then
+			visit.Enabled = owner ~= nil and owner ~= player.UserId
 		end
 	end
 	pedestal:GetAttributeChangedSignal("OwnerUserId"):Connect(refresh)

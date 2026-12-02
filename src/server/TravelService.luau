@@ -50,6 +50,8 @@ local function travel(player: Player, target: any): (boolean, string)
 	return true, "到着！"
 end
 
+TravelService.Travel = travel
+
 function TravelService.Start()
 	Net.Function("Travel").OnServerInvoke = function(player, target)
 		local ok, a, b = pcall(travel, player, target)

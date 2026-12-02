@@ -10,6 +10,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local ItemBuilder = require(Shared:WaitForChild("ItemBuilder"))
 local Build = require(script.Parent:WaitForChild("Build"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
+local TravelService = require(script.Parent:WaitForChild("TravelService"))
 
 local ExhibitService = {}
 
@@ -169,6 +170,16 @@ local function buildPedestals(parent: Instance)
 		-- 出す・隠すは各自の画面で切り替える（ほかの人の作品が飾られているときだけ出す）。サーバーで切り替えると上書きし合うため
 		like.UIOffset = Vector2.new(0, 60)
 		like.Parent = pedestal
+		local visit = Instance.new("ProximityPrompt")
+		visit.Name = "ExhibitVisitPrompt"
+		visit.ActionText = "作者のお店へ"
+		visit.ObjectText = "作品"
+		visit.HoldDuration = 0.3
+		visit.MaxActivationDistance = 10
+		visit.RequiresLineOfSight = false
+		visit.KeyboardKeyCode = Enum.KeyCode.G
+		visit.UIOffset = Vector2.new(0, 120)
+		visit.Parent = pedestal
 		-- 名札（台の上、作品より上）
 		local gui = Instance.new("BillboardGui")
 		gui.Name = "NameTag"
@@ -210,6 +221,19 @@ function ExhibitService.Start()
 			pickEvent:FireClient(player, i, slot ~= nil)
 		end)
 		local like = pedestal:FindFirstChild("ExhibitLikePrompt") :: ProximityPrompt
+		local visit = pedestal:FindFirstChild("ExhibitVisitPrompt") :: ProximityPrompt
+		visit.Triggered:Connect(function(player)
+			local slot = slots[i]
+			if not slot or slot.player == player then
+				return
+			end
+			local ok, moved, message = pcall(TravelService.Travel, player, slot.player.UserId)
+			if ok and not moved then
+				Net.Event("Notice"):FireClient(player, message)
+			elseif not ok then
+				warn("[ExhibitService] ワープのエラー:", moved)
+			end
+		end)
 		like.Triggered:Connect(function(player)
 			local ok, err = pcall(ExhibitService.Like, player, i)
 			if not ok then
