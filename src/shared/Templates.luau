@@ -92,6 +92,32 @@ local Templates = {
 		},
 	},
 	{
+		name = "植木鉢",
+		parts = {
+			p("Cylinder", "Orange", "Plastic", { 1.5, 2, 2 }, { 0, 0, 0 }, UP),
+			p("Ball", "Green", "Plastic", { 2.5, 2.5, 2.5 }, { 0, 1.5, 0 }),
+		},
+	},
+	{
+		name = "花のプランター",
+		parts = {
+			p("Block", "Brown", "Wood", { 3, 1, 1.5 }, { 0, 0, 0 }),
+			p("Block", "Green", "Plastic", { 3, 0.5, 1 }, { 0, 0.5, 0 }),
+			p("Ball", "Red", "SmoothPlastic", { 1, 1, 1 }, { -1, 1, 0 }),
+			p("Ball", "Yellow", "SmoothPlastic", { 1, 1, 1 }, { 0, 1, 0 }),
+			p("Ball", "White", "SmoothPlastic", { 1, 1, 1 }, { 1, 1, 0 }),
+		},
+	},
+	{
+		name = "まるい植木",
+		parts = {
+			p("Cylinder", "White", "SmoothPlastic", { 1.5, 1.5, 1.5 }, { 0, 0, 0 }, UP),
+			p("Cylinder", "Brown", "Wood", { 1.5, 0.5, 0.5 }, { 0, 1.5, 0 }, UP),
+			p("Ball", "Green", "Plastic", { 2, 2, 2 }, { 0, 2, 0 }),
+			p("Ball", "Green", "Plastic", { 1.5, 1.5, 1.5 }, { 0, 3, 0 }),
+		},
+	},
+	{
 		name = "クリスマスツリー",
 		needs = { colors = { "Holly", "Berry" } },
 		season = "winter",
