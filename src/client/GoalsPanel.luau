@@ -16,7 +16,7 @@ local Sounds = require(script.Parent:WaitForChild("Sounds"))
 
 local GoalsPanel = {}
 
-local celebrate: (string, number) -> ()
+local celebrate: (string, number, string?) -> ()
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -30,7 +30,7 @@ local busy = false
 
 -- 達成のお祝い：画面中央に大きく出して、少しして消える
 local celebrateGui: ScreenGui? = nil
-celebrate = function(text: string, reward: number)
+celebrate = function(text: string, reward: number, title: string?)
 	if not celebrateGui then
 		local gui = Instance.new("ScreenGui")
 		gui.Name = "Celebrate"
@@ -47,7 +47,7 @@ celebrate = function(text: string, reward: number)
 	})
 	UI.Corner(card, 18)
 	UI.Stroke(card, UI.Colors.Coin, 4)
-	UI.Label(card, "目標達成！", { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 0, 8), TextColor3 = Color3.fromRGB(210, 120, 20) })
+	UI.Label(card, title or "目標達成！", { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 0, 8), TextColor3 = Color3.fromRGB(210, 120, 20) })
 	UI.Label(card, text, { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 50) })
 	UI.Label(card, ("+%d コイン"):format(reward), { Size = UDim2.new(1, -20, 0, 32), Position = UDim2.new(0, 10, 0, 86), TextColor3 = Color3.fromRGB(210, 140, 20) })
 	local scale = Instance.new("UIScale")
@@ -137,6 +137,12 @@ local function renderMissions(profile: any)
 				if ok then
 					if result then
 						Sounds.Play("reward")
+						-- これで3つそろったなら、画面中央でお祝い（金額はサーバーのお知らせから。連続のおまけも入る）
+						if claimedCount == #missions - 1 and type(message) == "string" and string.find(message, "ぜんぶかなえた") then
+							local amount = tonumber(string.match(message, "%+(%d+)")) or (Missions.RewardOn(day) + Missions.AllBonusOn(day))
+							local streak = string.match(message, "^(%d+)日続けて")
+							celebrate(if streak then ("%s日続けてぜんぶかなえた！"):format(streak) else "3つぜんぶかなえた！", amount, "今日のおねがい")
+						end
 					end
 					UI.Toast(playerGui, tostring(message), if result then UI.Colors.Good else UI.Colors.Accent)
 				else
