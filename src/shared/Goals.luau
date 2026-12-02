@@ -91,6 +91,10 @@ Goals.List = {
 	{ id = "missions5", text = "今日のおねがいを5日ぶんぜんぶかなえる", target = 5, reward = 300, progress = function(p)
 		return p.missionAllDays or 0
 	end },
+	{ id = "missionTotal30", text = "今日のおねがいを合計30個かなえる", target = 30, reward = 400, progress = function(p)
+		-- 数え始める前のぶんは、ぜんぶかなえた日×3 で少なくとも数える
+		return math.max(p.missionTotal or 0, (p.missionAllDays or 0) * 3)
+	end },
 	{ id = "orders20", text = "お客さんの注文を20回かなえる", target = 20, reward = 400, progress = function(p)
 		return p.ordersDone or 0
 	end },

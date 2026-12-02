@@ -52,6 +52,7 @@ local function claimMission(player: Player, id: any): (boolean, string)
 		profile.missionClaimed = {}
 	end
 	profile.missionClaimed[mission.id] = true
+	profile.missionTotal = (tonumber(profile.missionTotal) or 0) + 1 -- 目標用
 	local reward = Missions.RewardOn(day)
 	local all = true
 	local streakBonus = false

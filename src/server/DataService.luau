@@ -53,6 +53,7 @@ export type Profile = {
 	missionClaimed: { [string]: boolean }, -- その日に受け取ったおねがい
 	missionAllDays: number, -- 今日のおねがいを3つぜんぶかなえた日数
 	missionAllStreak: number, -- 今日のおねがいを3つぜんぶかなえた連続日数
+	missionTotal: number, -- 今日のおねがいを受け取った数の合計
 	missionAllLastDay: number, -- 最後に3つぜんぶかなえた日（日本時間の通し日数）
 	lastDaily: number,
 	dailyStreak: number,
@@ -125,6 +126,7 @@ local function defaultProfile(): Profile
 		missionClaimed = {},
 		missionAllDays = 0,
 		missionAllStreak = 0,
+		missionTotal = 0,
 		missionAllLastDay = 0,
 		lastDaily = 0,
 		dailyStreak = 0,
