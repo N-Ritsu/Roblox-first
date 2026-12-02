@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local ShopUpgrades = require(Shared:WaitForChild("ShopUpgrades"))
 local Season = require(Shared:WaitForChild("Season"))
+local Missions = require(Shared:WaitForChild("Missions"))
 local State = require(script.Parent:WaitForChild("State"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
@@ -86,7 +87,7 @@ render = function()
 	local day = math.floor((workspace:GetServerTimeNow() + 9 * 3600) / 86400)
 	local isToday = type(today) == "table" and today.day == day
 	local todayFrame = UI.Frame(content, {
-		Size = UDim2.new(1, -12, 0, 30),
+		Size = UDim2.new(1, -12, 0, 54),
 		BackgroundColor3 = Color3.fromRGB(255, 240, 190),
 		LayoutOrder = -1,
 	})
@@ -98,7 +99,22 @@ render = function()
 			if isToday then today.earned else 0,
 			if isToday then today.orders else 0
 		),
-		{ Size = UDim2.new(1, -12, 1, -6), Position = UDim2.new(0, 6, 0, 3) }
+		{ Size = UDim2.new(1, -12, 0, 24), Position = UDim2.new(0, 6, 0, 3) }
+	)
+	-- 今日のおねがいの進み（受け取った数）
+	local missions = Missions.ForDay(day)
+	local claimedCount = 0
+	for _, mission in missions do
+		if Missions.IsClaimed(profile, mission, day) then
+			claimedCount += 1
+		end
+	end
+	UI.Label(
+		todayFrame,
+		if claimedCount >= #missions
+			then "✨今日のおねがいをぜんぶかなえた！"
+			else ("今日のおねがい %d/%d（「目標」画面で受け取れる）"):format(claimedCount, #missions),
+		{ Size = UDim2.new(1, -12, 0, 22), Position = UDim2.new(0, 6, 0, 29), TextColor3 = Color3.fromRGB(200, 110, 30) }
 	)
 
 	local stars = math.clamp(1 + math.floor((profile.reputation or 0) / 25), 1, 5)
