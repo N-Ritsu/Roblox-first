@@ -23,6 +23,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local saveRemote = Net.Function("SaveDesign")
 local deleteRemote = Net.Function("DeleteDesign")
 local craftRemote = Net.Function("CraftItem")
+local holdEvent = Net.Event("HoldItem")
 
 local editing: any = nil -- 編集中のデザイン { name, parts }
 local editId: string? = nil -- 保存済みデザインを編集中ならその ID
@@ -517,6 +518,13 @@ local function buildDesignList()
 			end
 			refresh()
 			toast("コピーしました。名前を変えて保存してください")
+		end)
+		-- 保存済みのデザインを手に持って歩ける（見た目だけ。在庫は減らない）
+		local heldId = editId
+		local holdButton = UI.Button(designList, "手に持って歩く", Color3.fromRGB(240, 150, 80), { Size = UDim2.new(1, -8, 0, 30), LayoutOrder = 1 })
+		holdButton.Activated:Connect(function()
+			holdEvent:FireServer(heldId)
+			toast("手に持ちました！ 画面下の持ち物から出し入れできます")
 		end)
 	end
 	-- 見本から作る（一覧の一番下）

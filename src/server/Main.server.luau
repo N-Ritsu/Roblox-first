@@ -11,6 +11,7 @@ local services = {
 	"UnlockService",
 	"DailyService",
 	"HomeService",
+	"HoldService",
 	"RankingService",
 	"GoalService",
 	"SeasonService",
