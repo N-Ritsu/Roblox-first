@@ -33,7 +33,7 @@ end
 local function makeTool(player: Player, design: any): Tool
 	local tool = Instance.new("Tool")
 	tool.Name = design.name
-	tool.ToolTip = "自分で作ったアイテム"
+	tool.ToolTip = if design.boughtFrom then "買った・もらったアイテム" else "自分で作ったアイテム"
 	tool.CanBeDropped = false
 	tool.RequiresHandle = true
 	tool:SetAttribute("HeldItem", true)
@@ -77,7 +77,10 @@ local function makeTool(player: Player, design: any): Tool
 	label.TextColor3 = Color3.fromRGB(70, 55, 40)
 	label.Font = Enum.Font.GothamBold
 	label.TextScaled = true
-	label.Text = ("%sさんの「%s」"):format(player.DisplayName, design.name)
+	-- 買った・もらったものは作った人の名前を出す（持っている人の作品に見えないように）
+	label.Text = if type(design.boughtFrom) == "string"
+		then ("「%s」（作：%sさん）"):format(design.name, design.boughtFrom)
+		else ("%sさんの「%s」"):format(player.DisplayName, design.name)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
 	corner.Parent = label
