@@ -294,6 +294,19 @@ local Templates = {
 		},
 	},
 	{
+		-- くま：茶色の体と頭・まるい耳2つ・白い口もと・黒い鼻
+		name = "くま",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Ball", "Brown", "Plastic", { 3, 3, 3 }, { 0, -1.5, 0 }),
+			p("Ball", "Brown", "Plastic", { 2.5, 2.5, 2.5 }, { 0, 1, 0 }),
+			p("Ball", "Brown", "Plastic", { 1, 1, 1 }, { -1, 2, 0 }),
+			p("Ball", "Brown", "Plastic", { 1, 1, 1 }, { 1, 2, 0 }),
+			p("Ball", "White", "SmoothPlastic", { 1, 1, 1 }, { 0, 0.5, -1 }),
+			p("Ball", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 0.5, -1.5 }),
+		},
+	},
+	{
 		name = "クリスマスツリー",
 		needs = { colors = { "Holly", "Berry" } },
 		season = "winter",
@@ -373,7 +386,6 @@ local Templates = {
 		-- スキー板：赤い板2枚（先は「たて45°」で手前が上に反る）と黒いストック2本
 		name = "スキー板",
 		season = "winter",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Block", "Red", "SmoothPlastic", { 0.5, 0.5, 4 }, { -0.5, -2, 0.5 }),
 			p("Block", "Red", "SmoothPlastic", { 0.5, 0.5, 4 }, { 0.5, -2, 0.5 }),
