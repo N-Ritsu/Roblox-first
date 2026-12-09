@@ -259,7 +259,6 @@ local Templates = {
 	},
 	{
 		name = "ねこ",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Ball", "Orange", "Plastic", { 3, 3, 3 }, { 0, -1, 0 }),
 			p("Ball", "Orange", "Plastic", { 2.5, 2.5, 2.5 }, { 0, 1, -0.5 }),
@@ -344,6 +343,20 @@ local Templates = {
 			p("Ball", "Red", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0.5, -0.5, -1.5 }),
 			p("Block", "Green", "Plastic", { 0.5, 1.5, 1 }, { -0.5, 1, 0 }),
 			p("Block", "Green", "Plastic", { 0.5, 1.5, 1 }, { 0.5, 1, 0 }),
+		},
+	},
+	{
+		-- こたつ：木の天板・赤いふとん（天板より少し大きい箱）・木の台・上にみかん
+		name = "こたつ",
+		season = "winter",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Block", "Red", "Plastic", { 4, 1.5, 4 }, { 0, -1, 0 }),
+			p("Block", "Brown", "Wood", { 4, 0.5, 4 }, { 0, 0, 0 }),
+			p("Block", "Brown", "Wood", { 3.5, 0.5, 3.5 }, { 0, -2, 0 }),
+			p("Ball", "Orange", "SmoothPlastic", { 1, 1, 1 }, { -0.5, 0.5, 0 }),
+			p("Ball", "Orange", "SmoothPlastic", { 1, 1, 1 }, { 0.5, 0.5, -0.5 }),
+			p("Ball", "Green", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { -0.5, 1, 0 }),
 		},
 	},
 	{
