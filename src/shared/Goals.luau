@@ -77,6 +77,9 @@ Goals.List = {
 	{ id = "shelves6", text = "陳列台を6台にする", target = 6, reward = 150, progress = function(p)
 		return p.shelfSlots
 	end },
+	{ id = "template5", text = "工房の見本からデザインを5つ保存する", target = 5, reward = 100, progress = function(p)
+		return if type(p.templateSaves) == "number" then p.templateSaves else 0
+	end },
 	{ id = "unlock15", text = "部品を15個解放する", target = 15, reward = 300, progress = paidUnlocks },
 	{ id = "streak7", text = "7日連続でログインする", target = 7, reward = 300, progress = streak },
 	{ id = "likes10", text = "自宅に「いいね」を10個もらう", target = 10, reward = 200, progress = function(p)
