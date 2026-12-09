@@ -150,6 +150,16 @@ local Templates = {
 		},
 	},
 	{
+		name = "街灯",
+		parts = {
+			p("Block", "Black", "SmoothPlastic", { 2, 0.5, 2 }, { 0, -2.5, 0 }),
+			p("Cylinder", "Black", "SmoothPlastic", { 4, 0.5, 0.5 }, { 0, -0.5, 0 }, UP),
+			p("Cylinder", "Black", "SmoothPlastic", { 0.5, 1, 1 }, { 0, 1.5, 0 }, UP),
+			p("Ball", "Yellow", "SmoothPlastic", { 1.5, 1.5, 1.5 }, { 0, 2, 0 }),
+			p("Block", "Black", "SmoothPlastic", { 1.5, 0.5, 1.5 }, { 0, 3, 0 }),
+		},
+	},
+	{
 		name = "クリスマスツリー",
 		needs = { colors = { "Holly", "Berry" } },
 		season = "winter",
