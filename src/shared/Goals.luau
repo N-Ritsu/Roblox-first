@@ -63,6 +63,9 @@ local Goals = {}
 
 Goals.List = {
 	{ id = "design1", text = "アイテムをデザインする", target = 1, reward = 20, progress = ownDesigns },
+	{ id = "template1", text = "工房の見本からデザインを保存する", target = 1, reward = 30, progress = function(p)
+		return if type(p.templateSaves) == "number" then p.templateSaves else 0
+	end },
 	{ id = "sold1", text = "初めて商品を売る", target = 1, reward = 30, progress = sold },
 	{ id = "sold10", text = "商品を10個売る", target = 10, reward = 60, progress = sold },
 	{ id = "designs5", text = "デザインを5つ作る", target = 5, reward = 80, progress = ownDesigns },

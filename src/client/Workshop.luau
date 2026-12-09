@@ -27,6 +27,7 @@ local holdEvent = Net.Event("HoldItem")
 
 local editing: any = nil -- 編集中のデザイン { name, parts }
 local editId: string? = nil -- 保存済みデザインを編集中ならその ID
+local fromTemplate = false -- 見本から読み込んだまま、まだ保存していないか（目標「見本から保存」用）
 local selected = 1
 local busy = false
 local deleteArmed = false
@@ -91,6 +92,7 @@ end
 local function newDesign()
 	editing = { name = "", parts = { ItemBuilder.NewPart() } }
 	editId = nil
+	fromTemplate = false
 	selected = 1
 	history = {}
 end
@@ -541,6 +543,7 @@ local function buildDesignList()
 		copyButton.Activated:Connect(function()
 			editing = deepCopy(editing)
 			editId = nil
+			fromTemplate = false
 			local base = nameBox.Text
 			if utf8.len(base) and (utf8.len(base) :: number) <= 18 then
 				nameBox.Text = base .. "2"
@@ -602,6 +605,7 @@ local function buildDesignList()
 		button.Activated:Connect(function()
 			editing = { name = template.name, parts = deepCopy(template.parts) }
 			editId = nil
+			fromTemplate = true
 			selected = 1
 			history = {}
 			nameBox.Text = template.name
@@ -659,6 +663,7 @@ local function buildDesignList()
 		button.Activated:Connect(function()
 			editing = deepCopy(design)
 			editId = id
+			fromTemplate = false
 			selected = 1
 			history = {}
 			nameBox.Text = design.name or ""
@@ -705,7 +710,7 @@ local function save()
 	editing.name = nameBox.Text
 	busy = true
 	local ok, result, message = pcall(function()
-		return saveRemote:InvokeServer(editing, editId)
+		return saveRemote:InvokeServer(editing, editId, fromTemplate and editId == nil)
 	end)
 	busy = false
 	if not ok then
@@ -714,6 +719,7 @@ local function save()
 	end
 	if result then
 		editId = message
+		fromTemplate = false
 		toast("デザインを保存しました！", UI.Colors.Good)
 		-- 保存されたもの（名前のフィルター後）を読み込み直す
 		task.defer(function()

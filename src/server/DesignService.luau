@@ -86,7 +86,7 @@ local function countDesigns(profile: any): number
 	return n
 end
 
-local function saveDesign(player: Player, raw: any, editId: any): (boolean, string)
+local function saveDesign(player: Player, raw: any, editId: any, fromTemplate: any): (boolean, string)
 	if tooFast(player) then
 		return false, "少し待ってからもう一度どうぞ"
 	end
@@ -124,6 +124,9 @@ local function saveDesign(player: Player, raw: any, editId: any): (boolean, stri
 		profile.nextDesignId += 1
 		profile.stock[id] = 0
 		DataService.AddTodayStat(profile, "designed", 1) -- 今日のおねがい用
+		if fromTemplate == true then
+			profile.templateSaves += 1 -- 目標「見本から保存」用（報酬が小さいので、クライアントの申告をそのまま使う）
+		end
 	end
 	profile.designs[id] = design
 	DataService.Changed(player)
@@ -159,8 +162,8 @@ local function deleteDesign(player: Player, id: any): (boolean, string)
 end
 
 function DesignService.Start()
-	Net.Function("SaveDesign").OnServerInvoke = function(player, raw, editId)
-		local ok, a, b = pcall(saveDesign, player, raw, editId)
+	Net.Function("SaveDesign").OnServerInvoke = function(player, raw, editId, fromTemplate)
+		local ok, a, b = pcall(saveDesign, player, raw, editId, fromTemplate)
 		if not ok then
 			warn("[DesignService] SaveDesign エラー:", a)
 			return false, "エラーが起きました"
