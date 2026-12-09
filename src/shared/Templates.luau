@@ -271,7 +271,6 @@ local Templates = {
 	{
 		-- 金魚鉢：水色の鉢（球）の中は見えないので、金魚は鉢の手前に顔を出す形にした
 		name = "金魚鉢",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Cylinder", "Brown", "Wood", { 0.5, 3, 3 }, { 0, -2, 0 }, UP),
 			p("Ball", "Blue", "SmoothPlastic", { 3.5, 3.5, 3.5 }, { 0, 0, 0 }),
@@ -279,6 +278,19 @@ local Templates = {
 			p("Ball", "Orange", "SmoothPlastic", { 1, 1, 1 }, { 0.5, 0, -1.5 }),
 			p("Block", "Orange", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 1, 0, -1.5 }),
 			p("Ball", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 0, -2 }),
+		},
+	},
+	{
+		-- ふくろう：まるい茶色の体に、白い大きな目・黒いひとみ・オレンジのくちばし
+		name = "ふくろう",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Ball", "Brown", "Plastic", { 3.5, 3.5, 3.5 }, { 0, 0, 0 }),
+			p("Ball", "White", "SmoothPlastic", { 1, 1, 1 }, { -0.5, 0.5, -1.5 }),
+			p("Ball", "White", "SmoothPlastic", { 1, 1, 1 }, { 0.5, 0.5, -1.5 }),
+			p("Ball", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { -0.5, 0.5, -2 }),
+			p("Ball", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0.5, 0.5, -2 }),
+			p("Block", "Orange", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 0, -2 }),
 		},
 	},
 	{
