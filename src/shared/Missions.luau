@@ -28,6 +28,7 @@ Missions.Pool = {
 	{ id = "hold1", text = "工房で作品を選んで手に持つ", stat = "held", target = 1, from = 20797 }, -- 2026-12-10 から
 	{ id = "sit1", text = "ベンチかソファに座る（広場・店先・自宅）", stat = "sat", target = 1, from = 20798 }, -- 2026-12-11 から
 	{ id = "restyle1", text = "自宅の模様替え画面で灯りかラグの色を変える", stat = "restyled", target = 1, from = 20799 }, -- 2026-12-12 から
+	{ id = "template1", text = "工房の見本からデザインを1つ保存する", stat = "templated", target = 1, from = 20799 }, -- 2026-12-12 から
 } :: { Mission }
 
 Missions.ById = {} :: { [string]: Mission }

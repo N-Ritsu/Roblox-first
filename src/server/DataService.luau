@@ -300,7 +300,7 @@ local function freshToday(profile: Profile): any
 	return today
 end
 
--- 今日の成績のほかの数（"crafted" 作った在庫の数・"designed" 新しく保存したデザインの数・"shelved" 棚に並べた回数・"homed" 自宅に飾った回数・"exhibited" 作品コーナーに飾った回数・"held" アイテムを手に持った回数・"sat" 座席に座った回数・"restyled" 自宅の灯りかラグの色を変えた回数）
+-- 今日の成績のほかの数（"crafted" 作った在庫の数・"designed" 新しく保存したデザインの数・"shelved" 棚に並べた回数・"homed" 自宅に飾った回数・"exhibited" 作品コーナーに飾った回数・"held" アイテムを手に持った回数・"sat" 座席に座った回数・"restyled" 自宅の灯りかラグの色を変えた回数・"templated" 工房の見本から新しく保存した数）
 function DataService.AddTodayStat(profile: Profile, stat: string, amount: number)
 	local today = freshToday(profile)
 	today[stat] = (tonumber(today[stat]) or 0) + amount

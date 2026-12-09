@@ -127,6 +127,7 @@ local function saveDesign(player: Player, raw: any, editId: any, fromTemplate: a
 		DataService.AddTodayStat(profile, "designed", 1) -- 今日のおねがい用
 		if fromTemplate == true then
 			profile.templateSaves += 1 -- 目標「見本から保存」用（報酬が小さいので、クライアントの申告をそのまま使う）
+			DataService.AddTodayStat(profile, "templated", 1) -- 今日のおねがい「見本から保存」用
 		end
 	end
 	profile.designs[id] = design
