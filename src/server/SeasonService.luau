@@ -357,6 +357,22 @@ local function setHomeWindows(parent: Instance?, active: boolean)
 				})
 			end
 		end
+		-- 窓わくの植木鉢の上にも小さな雪
+		if active and parent then
+			for _, plant in home:GetChildren() do
+				if plant.Name == "SillPlant" and plant:IsA("BasePart") then
+					Build.Part(parent, {
+						Name = "SillPlantSnow",
+						Size = Vector3.new(0.4, 0.4, 0.4),
+						CFrame = plant.CFrame * CFrame.new(0, plant.Size.Y / 2 - 0.05, 0),
+						Color = Color3.fromRGB(248, 251, 255),
+						Material = Enum.Material.Snow,
+						Shape = Enum.PartType.Ball,
+						CanCollide = false,
+					})
+				end
+			end
+		end
 	end
 end
 
