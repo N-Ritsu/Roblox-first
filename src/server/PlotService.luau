@@ -202,6 +202,21 @@ local function buildHome(model: Model, origin: CFrame, accent: Color3)
 		Build.Part(home, { Name = "Showcase", Size = Vector3.new(2.8, PlotService.HomeShowcaseHeight - 0.3, 2.8), CFrame = at(spot.X, 0.3 + (PlotService.HomeShowcaseHeight - 0.3) / 2, spot.Z), Color = Color3.fromRGB(245, 240, 232), Material = Enum.Material.Marble })
 	end
 
+	-- ソファ（左右の壁ぎわ・窓の下。部屋の真ん中を向いて2人ずつ座れる）。広げたマス目（端は ±18）より外側
+	local sofaColor = accent:Lerp(Color3.fromRGB(90, 70, 60), 0.35)
+	for _, side in { -1, 1 } do
+		-- 座ったときの向き（-Z）が部屋の真ん中を向くよう回す
+		local sofa = at(side * (h - 1.5), 0, 0) * CFrame.Angles(0, side * math.pi / 2, 0)
+		Build.Part(home, { Name = "SofaBase", Size = Vector3.new(6.4, 0.8, 2.4), CFrame = sofa * CFrame.new(0, 0.4, 0), Color = sofaColor:Lerp(Color3.new(0, 0, 0), 0.2), Material = Enum.Material.Fabric })
+		Build.Part(home, { Name = "SofaBack", Size = Vector3.new(6.4, 2, 0.6), CFrame = sofa * CFrame.new(0, 2.2, 1.1), Color = sofaColor, Material = Enum.Material.Fabric })
+		for _, x in { -3.2, 3.2 } do
+			Build.Part(home, { Name = "SofaArm", Size = Vector3.new(0.6, 1.4, 2.4), CFrame = sofa * CFrame.new(x, 1.1, 0), Color = sofaColor, Material = Enum.Material.Fabric })
+		end
+		for _, x in { -1.45, 1.45 } do
+			Build.Part(home, { Name = "SofaSeat", Size = Vector3.new(2.8, 0.6, 1.8), CFrame = sofa * CFrame.new(x, 1.1, -0.2), Color = sofaColor:Lerp(Color3.new(1, 1, 1), 0.15), Material = Enum.Material.Fabric }, "Seat")
+		end
+	end
+
 	-- 壁かけの棚板
 	for i = 1, PlotService.HomeWallSlots do
 		Build.Part(home, {
