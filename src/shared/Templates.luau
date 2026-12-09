@@ -307,6 +307,19 @@ local Templates = {
 		},
 	},
 	{
+		-- ロケット：白い胴（縦の円柱）・赤い先・赤い羽2枚・青い窓・下にオレンジの火
+		name = "ロケット",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Cylinder", "White", "SmoothPlastic", { 4, 1.5, 1.5 }, { 0, 0, 0 }, UP),
+			p("Ball", "Red", "SmoothPlastic", { 1.5, 1.5, 1.5 }, { 0, 2, 0 }),
+			p("Block", "Red", "SmoothPlastic", { 0.5, 1.5, 1.5 }, { -1, -1.5, 0 }),
+			p("Block", "Red", "SmoothPlastic", { 0.5, 1.5, 1.5 }, { 1, -1.5, 0 }),
+			p("Ball", "Blue", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 0.5, -1 }),
+			p("Ball", "Orange", "SmoothPlastic", { 1, 1, 1 }, { 0, -2.5, 0 }),
+		},
+	},
+	{
 		name = "クリスマスツリー",
 		needs = { colors = { "Holly", "Berry" } },
 		season = "winter",
@@ -399,7 +412,6 @@ local Templates = {
 		-- ペンギン：黒い体と頭・白いおなか・白い目・オレンジのくちばし
 		name = "ペンギン",
 		season = "winter",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Ball", "Black", "SmoothPlastic", { 3, 3, 3 }, { 0, -1, 0 }),
 			p("Ball", "White", "SmoothPlastic", { 2, 2, 2 }, { 0, -1, -1 }),
