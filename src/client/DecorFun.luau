@@ -150,7 +150,7 @@ local function partyLights(plots: Instance)
 	end)
 end
 
--- 夜の窓（見た目だけ・自分の画面の中だけ）：夜になるとお店の窓があたたかい色に光り、自宅の窓の外が夜空の色になる
+-- 夜の窓（見た目だけ・自分の画面の中だけ）：夜になるとお店の窓があたたかい色に光り、自宅の窓の外が夜空の色になる。お店の看板の上のライトも光る
 -- 自宅の窓はサーバーが冬の空の色に塗るので、色は変えずに、窓のすぐ内側に夜空の板を重ねて濃さだけ変える
 local NIGHT_SKY = Color3.fromRGB(25, 35, 80)
 local WARM_GLOW = Color3.fromRGB(255, 205, 130)
@@ -189,9 +189,73 @@ local function nightWindows(plots: Instance)
 		part.Parent = paneFolder
 		return part
 	end
+	-- お店の看板の上の小さなライト2つ（夜は電球が光り、看板を照らす）
+	local signLamps: { [BasePart]: { BasePart } } = {}
+	local function makeSignLamps(sign: BasePart): { BasePart }
+		local bulbs = {}
+		for _, x in { -5, 5 } do
+			-- 看板の正面（-Z）の上のふちから手前へ出した腕と、その先の電球
+			local arm = Instance.new("Part")
+			arm.Name = "SignLampArm"
+			arm.Anchored = true
+			arm.CanCollide = false
+			arm.CanQuery = false
+			arm.CanTouch = false
+			arm.Material = Enum.Material.Metal
+			arm.Color = Color3.fromRGB(45, 45, 50)
+			arm.Size = Vector3.new(0.15, 0.15, 1.2)
+			arm.CFrame = sign.CFrame * CFrame.new(x, sign.Size.Y / 2 + 0.1, -sign.Size.Z / 2 - 0.6)
+			arm.Parent = paneFolder
+			local bulb = Instance.new("Part")
+			bulb.Name = "SignLampBulb"
+			bulb.Anchored = true
+			bulb.CanCollide = false
+			bulb.CanQuery = false
+			bulb.CanTouch = false
+			bulb.CastShadow = false
+			bulb.Material = Enum.Material.SmoothPlastic
+			bulb.Color = Color3.fromRGB(70, 70, 75)
+			bulb.Size = Vector3.new(0.7, 0.3, 0.5)
+			bulb.CFrame = sign.CFrame * CFrame.new(x, sign.Size.Y / 2 - 0.05, -sign.Size.Z / 2 - 1.2)
+			local spot = Instance.new("SpotLight")
+			spot.Face = Enum.NormalId.Back -- 看板の方（+Z）を照らす
+			spot.Angle = 80
+			spot.Range = 7
+			spot.Brightness = 0
+			spot.Color = WARM_GLOW
+			spot.Parent = bulb
+			bulb.Parent = paneFolder
+			table.insert(bulbs, arm)
+			table.insert(bulbs, bulb)
+		end
+		return bulbs
+	end
 	task.spawn(function()
 		while true do
 			local f = nightFactor(Lighting.ClockTime)
+			for _, plot in plots:GetChildren() do
+				local sign = plot:FindFirstChild("Sign")
+				if sign and sign:IsA("BasePart") then
+					local parts = signLamps[sign] or makeSignLamps(sign)
+					signLamps[sign] = parts
+					for _, part in parts do
+						local spot = part:FindFirstChildOfClass("SpotLight")
+						if spot then
+							spot.Brightness = f * 2
+							part.Color = Color3.fromRGB(70, 70, 75):Lerp(WARM_GLOW, f)
+							part.Material = if f > 0.6 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+						end
+					end
+				end
+			end
+			for sign, parts in signLamps do
+				if not sign.Parent then
+					for _, part in parts do
+						part:Destroy()
+					end
+					signLamps[sign] = nil
+				end
+			end
 			for _, plot in plots:GetChildren() do
 				-- お店の窓（ガラス）：はじめの色を覚えておき、夜はあたたかい色に。暗いあいだはネオンで光らせる
 				for _, window in plot:GetChildren() do
