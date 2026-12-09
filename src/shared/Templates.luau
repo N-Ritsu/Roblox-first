@@ -64,9 +64,10 @@ local Templates = {
 	{
 		name = "ゆきだるま",
 		parts = {
-			p("Ball", "White", "SmoothPlastic", { 3, 3, 3 }, { 0, 0, 0 }),
-			p("Ball", "White", "SmoothPlastic", { 2, 2, 2 }, { 0, 2.5, 0 }),
-			p("Cylinder", "Black", "SmoothPlastic", { 1, 1.5, 1.5 }, { 0, 3.5, 0 }, UP),
+			-- 位置は ±3 まで（こえると保存時に3へ寄せられ、帽子が頭にめりこむ）ので、全体を0.5下げてある
+			p("Ball", "White", "SmoothPlastic", { 3, 3, 3 }, { 0, -0.5, 0 }),
+			p("Ball", "White", "SmoothPlastic", { 2, 2, 2 }, { 0, 2, 0 }),
+			p("Cylinder", "Black", "SmoothPlastic", { 1, 1.5, 1.5 }, { 0, 3, 0 }, UP),
 		},
 	},
 	{
@@ -315,8 +316,9 @@ local Templates = {
 		parts = {
 			p("Cylinder", "SnowWhite", "Plastic", { 0.5, 4, 4 }, { 0, -1.5, 0 }, UP),
 			p("Ball", "SnowWhite", "Plastic", { 4, 4, 4 }, { 0, -0.5, 0 }),
-			p("Block", "Black", "Plastic", { 1.5, 1.5, 0.5 }, { 0, -0.5, -1.8 }),
-			p("Ball", "Yellow", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, -1, -2 }),
+			-- 位置は0.5きざみ（-1.8 だと保存時に -2 になり、灯りが入口の中に隠れていた）
+			p("Block", "Black", "Plastic", { 1.5, 1.5, 0.5 }, { 0, -0.5, -2 }),
+			p("Ball", "Yellow", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, -1, -2.5 }),
 		},
 	},
 	{
