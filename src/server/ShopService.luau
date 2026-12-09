@@ -106,8 +106,36 @@ local function applyLayout(plot: PlotService.Plot, shelfSlots: number, wallId: s
 	end
 end
 
+-- ベンチの座面（座れる Seat）。棚の表示は売れるたびに作り直すので、座っている人が落ちないよう Displays の外に置き、ベンチのあいだは残す
+local BENCH_WOOD = Color3.fromRGB(160, 110, 65)
+local function benchBase(plot: PlotService.Plot, offset: CFrame): CFrame
+	-- 入口から少し離し（外側へ0.5）、壁ぎわへ寄せる（+0.55）。雪だるま・立て看板・入口の幅と重ならない
+	local outward = if offset.Position.X < 0 then -0.5 else 0.5
+	return plot.origin * offset * CFrame.new(outward, 0, 0.55)
+end
+local function setBenchSeats(plot: PlotService.Plot, on: boolean)
+	local folder = plot.model:FindFirstChild("BenchSeats")
+	if not on then
+		if folder then
+			folder:Destroy()
+		end
+		return
+	end
+	if folder then
+		return
+	end
+	local newFolder = Instance.new("Folder")
+	newFolder.Name = "BenchSeats"
+	for _, offset in ShopService.FrontDecorOffsets do
+		-- 座ると通りの方（-Z）を向く
+		Build.Part(newFolder, { Name = "BenchSeat", Size = Vector3.new(2.2, 0.25, 0.9), CFrame = benchBase(plot, offset) * CFrame.new(0, 1.1, 0), Color = BENCH_WOOD, Material = Enum.Material.WoodPlanks }, "Seat")
+	end
+	newFolder.Parent = plot.model
+end
+
 local function clearDisplays(plot: PlotService.Plot)
 	displayFolder(plot):ClearAllChildren()
+	setBenchSeats(plot, false)
 	plot.model:SetAttribute("OnSale", nil)
 	plot.model:SetAttribute("Stars", nil)
 	plot.model:SetAttribute("Featured", nil)
@@ -297,6 +325,7 @@ end
 -- 店先の飾り：入口の両わき（正面の壁の前の歩道）。雪だるま・立て看板・お客さんの通り道（入口の幅）と重ならない位置
 ShopService.FrontDecorOffsets = { CFrame.new(-6.9, 0.6, -6.2), CFrame.new(6.9, 0.6, -6.2) }
 local function buildFrontDecor(plot: PlotService.Plot, parent: Instance, id: string)
+	setBenchSeats(plot, id == "Bench")
 	if id == "None" or not ShopUpgrades.FrontDecorById[id] then
 		return
 	end
@@ -322,6 +351,19 @@ local function buildFrontDecor(plot: PlotService.Plot, parent: Instance, id: str
 				local at = base * CFrame.new(math.cos(angle) * 0.4, 1.2, math.sin(angle) * 0.4)
 				Build.Part(model, { Name = "Stem", Size = Vector3.new(0.08, 0.5, 0.08), CFrame = at * CFrame.new(0, -0.1, 0), Color = Color3.fromRGB(70, 140, 60), CanCollide = false })
 				Build.Part(model, { Name = "Flower", Size = Vector3.new(0.4, 0.4, 0.4), CFrame = at * CFrame.new(0, 0.2, 0), Color = colors[i], Material = Enum.Material.SmoothPlastic, Shape = Enum.PartType.Ball, CanCollide = false })
+			end
+		elseif id == "Bench" then
+			-- 小さな木のベンチ（座面は setBenchSeats の Seat）。脚4本と背もたれ
+			local at = benchBase(plot, offset)
+			for _, x in { -0.9, 0.9 } do
+				for _, z in { -0.3, 0.3 } do
+					Build.Part(model, { Name = "BenchLeg", Size = Vector3.new(0.2, 1, 0.2), CFrame = at * CFrame.new(x, 0.5, z), Color = Color3.fromRGB(60, 50, 45), Material = Enum.Material.Metal })
+				end
+				Build.Part(model, { Name = "BenchBackLeg", Size = Vector3.new(0.2, 0.8, 0.15), CFrame = at * CFrame.new(x, 1.6, 0.38), Color = Color3.fromRGB(60, 50, 45), Material = Enum.Material.Metal, CanCollide = false })
+			end
+			Build.Part(model, { Name = "BenchBack", Size = Vector3.new(2.2, 0.5, 0.15), CFrame = at * CFrame.new(0, 1.85, 0.4), Color = BENCH_WOOD, Material = Enum.Material.WoodPlanks, CanCollide = false })
+			if winter then
+				Build.Part(model, { Name = "Snow", Size = Vector3.new(2.1, 0.1, 0.2), CFrame = at * CFrame.new(0, 2.15, 0.4), Color = snow, Material = Enum.Material.Snow, CanCollide = false })
 			end
 		elseif id == "Lantern" then
 			Build.Part(model, { Name = "Post", Size = Vector3.new(3, 0.3, 0.3), CFrame = base * CFrame.new(0, 1.5, 0) * up, Color = Color3.fromRGB(50, 45, 45), Material = Enum.Material.Metal, Shape = Enum.PartType.Cylinder })
