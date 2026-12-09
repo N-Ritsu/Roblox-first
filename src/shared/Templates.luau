@@ -181,7 +181,6 @@ local Templates = {
 	},
 	{
 		name = "ピアノ",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Block", "Black", "SmoothPlastic", { 4, 3, 1.5 }, { 0, 1.5, 0.5 }),
 			p("Block", "White", "SmoothPlastic", { 4, 0.5, 1 }, { 0, 1.5, -0.5 }),
@@ -213,6 +212,18 @@ local Templates = {
 			p("Block", "Brown", "Wood", { 1.5, 0.5, 0.5 }, { 0, -2, -0.5 }),
 			p("Block", "Brown", "Wood", { 0.5, 3.5, 0.5 }, { 0, 1.5, 0 }),
 			p("Block", "Black", "SmoothPlastic", { 1, 1, 0.5 }, { 0, 3, 0 }),
+		},
+	},
+	{
+		name = "キャンドル",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Cylinder", "Brown", "Wood", { 0.5, 3.5, 3.5 }, { 0, -1.5, 0 }, UP),
+			p("Cylinder", "White", "SmoothPlastic", { 3, 1.5, 1.5 }, { 0, 0, 0 }, UP),
+			p("Ball", "White", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0.5, 1, -0.5 }),
+			p("Block", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 1.5, 0 }),
+			p("Ball", "Orange", "SmoothPlastic", { 1, 1, 1 }, { 0, 2, 0 }),
+			p("Ball", "Yellow", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 2.5, 0 }),
 		},
 	},
 	{
