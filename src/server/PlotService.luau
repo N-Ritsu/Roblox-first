@@ -140,6 +140,13 @@ local function buildHome(model: Model, origin: CFrame, accent: Color3)
 	-- 窓（外の景色の代わりに明るい空色の板）
 	for _, x in { -(h - 0.1), h - 0.1 } do
 		Build.Part(home, { Name = "Window", Size = Vector3.new(0.2, 5, 9), CFrame = at(x, 8, 0), Color = Color3.fromRGB(170, 220, 255), Material = Enum.Material.SmoothPlastic, CanCollide = false })
+		-- 窓の下の窓わくと、小さな植木鉢2つ（見た目だけ・当たり判定なし。ソファの背もたれ（高さ3.2まで）より上）
+		local sillX = x - math.sign(x) * 0.5 -- 窓（壁の内面から0.2）と夜の窓の板（クライアント）に植木がめりこまないよう、少し部屋の内側
+		Build.Part(home, { Name = "WindowSill", Size = Vector3.new(0.6, 0.2, 9.4), CFrame = at(sillX, 5.4, 0), Color = Color3.fromRGB(235, 225, 210), Material = Enum.Material.Wood, CanCollide = false })
+		for _, z in { -3, 3 } do
+			Build.Part(home, { Name = "SillPot", Size = Vector3.new(0.6, 0.5, 0.5), CFrame = at(sillX, 5.8, z) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(200, 110, 70), Material = Enum.Material.SmoothPlastic, CanCollide = false, Shape = Enum.PartType.Cylinder }) -- 円柱は X 方向が軸なので縦に回す
+			Build.Part(home, { Name = "SillPlant", Size = Vector3.new(0.6, 0.6, 0.6), CFrame = at(sillX, 6.25, z), Color = Color3.fromRGB(90, 160, 80), Material = Enum.Material.Grass, CanCollide = false, Shape = Enum.PartType.Ball })
+		end
 	end
 	-- 天井の照明（広いので2つ）
 	for _, z in { -8, 10 } do
