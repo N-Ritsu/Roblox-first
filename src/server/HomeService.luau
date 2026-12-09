@@ -501,6 +501,7 @@ function HomeService.Start()
 			return false, "設定できませんでした"
 		end
 		profile.homeLight = entry.id
+		DataService.AddTodayStat(profile, "restyled", 1) -- 今日のおねがい用
 		DataService.Changed(player)
 		local plot = PlotService.Get(player)
 		if plot then
@@ -520,6 +521,7 @@ function HomeService.Start()
 			return false, "設定できませんでした"
 		end
 		profile.homeRug = entry.id
+		DataService.AddTodayStat(profile, "restyled", 1) -- 今日のおねがい用
 		DataService.Changed(player)
 		local plot = PlotService.Get(player)
 		if plot then
