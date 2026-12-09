@@ -48,7 +48,7 @@ export type Profile = {
 	exhibitTopCount: number, -- 作品コーナーで今日の人気No.1になった日数
 	exhibitTopDay: number, -- 最後に人気No.1になった日（日本時間の通し日数。同じ日は1回だけ数える）
 	winterGiftDay: number, -- 広場のツリーの下のプレゼントを最後に開けた日（日本時間の通し日数）
-	today: { day: number, sold: number, earned: number, orders: number, crafted: number, designed: number, shelved: number, homed: number, exhibited: number, held: number }, -- 今日（日本時間）の成績
+	today: { day: number, sold: number, earned: number, orders: number, crafted: number, designed: number, shelved: number, homed: number, exhibited: number, held: number, sat: number }, -- 今日（日本時間）の成績
 	missionDay: number, -- 今日のおねがいを受け取った日（日本時間の通し日数）
 	missionClaimed: { [string]: boolean }, -- その日に受け取ったおねがい
 	missionAllDays: number, -- 今日のおねがいを3つぜんぶかなえた日数
@@ -121,7 +121,7 @@ local function defaultProfile(): Profile
 		exhibitTopCount = 0,
 		exhibitTopDay = 0,
 		valentineSold = 0,
-		today = { day = 0, sold = 0, earned = 0, orders = 0, crafted = 0, designed = 0, shelved = 0, homed = 0, exhibited = 0, held = 0 },
+		today = { day = 0, sold = 0, earned = 0, orders = 0, crafted = 0, designed = 0, shelved = 0, homed = 0, exhibited = 0, held = 0, sat = 0 },
 		missionDay = 0,
 		missionClaimed = {},
 		missionAllDays = 0,
@@ -294,7 +294,7 @@ local function freshToday(profile: Profile): any
 	return today
 end
 
--- 今日の成績のほかの数（"crafted" 作った在庫の数・"designed" 新しく保存したデザインの数・"shelved" 棚に並べた回数・"homed" 自宅に飾った回数・"exhibited" 作品コーナーに飾った回数・"held" アイテムを手に持った回数）
+-- 今日の成績のほかの数（"crafted" 作った在庫の数・"designed" 新しく保存したデザインの数・"shelved" 棚に並べた回数・"homed" 自宅に飾った回数・"exhibited" 作品コーナーに飾った回数・"held" アイテムを手に持った回数・"sat" 座席に座った回数）
 function DataService.AddTodayStat(profile: Profile, stat: string, amount: number)
 	local today = freshToday(profile)
 	today[stat] = (tonumber(today[stat]) or 0) + amount

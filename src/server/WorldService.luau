@@ -136,7 +136,8 @@ local function setupPlaza()
 		local angle = (i + 0.5) / 6 * math.pi * 2
 		local spot = Vector3.new(math.sin(angle) * 22, 0, math.cos(angle) * 22)
 		local facing = CFrame.lookAt(spot, Vector3.new(0, 0, 0))
-		Build.Part(plaza, { Name = "BenchSeat", Size = Vector3.new(6, 0.5, 2), CFrame = facing * CFrame.new(0, 1.9, 0), Color = Color3.fromRGB(160, 110, 70), Material = Enum.Material.Wood })
+		-- 座面は座れる座席（座ると広場の真ん中を向く）
+		Build.Part(plaza, { Name = "BenchSeat", Size = Vector3.new(6, 0.5, 2), CFrame = facing * CFrame.new(0, 1.9, 0), Color = Color3.fromRGB(160, 110, 70), Material = Enum.Material.Wood }, "Seat")
 		Build.Part(plaza, { Name = "BenchBack", Size = Vector3.new(6, 1.6, 0.4), CFrame = facing * CFrame.new(0, 2.9, 0.9), Color = Color3.fromRGB(160, 110, 70), Material = Enum.Material.Wood })
 		for _, x in { -2.5, 2.5 } do
 			Build.Part(plaza, { Name = "BenchLeg", Size = Vector3.new(0.4, 1.6, 1.6), CFrame = facing * CFrame.new(x, 0.9, 0), Color = Color3.fromRGB(60, 60, 70), Material = Enum.Material.Metal })

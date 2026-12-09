@@ -2,6 +2,7 @@
 -- 目標の報酬を受け取る
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Goals = require(Shared:WaitForChild("Goals"))
@@ -88,7 +89,35 @@ local function claimMission(player: Player, id: any): (boolean, string)
 		else ("「%s」達成！ +%d コイン"):format(mission.text, reward)
 end
 
+-- 今日のおねがい用：ベンチやソファ（座席）に座った回数
+local function watchSitting(player: Player)
+	local function onCharacter(character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if not humanoid or not humanoid:IsA("Humanoid") then
+			return
+		end
+		humanoid.Seated:Connect(function(active: boolean, seat: Instance?)
+			if not active or not seat or not seat:IsA("Seat") then
+				return
+			end
+			local profile = DataService.Get(player)
+			if profile then
+				DataService.AddTodayStat(profile, "sat", 1)
+				DataService.Changed(player)
+			end
+		end)
+	end
+	player.CharacterAdded:Connect(onCharacter)
+	if player.Character then
+		task.spawn(onCharacter, player.Character)
+	end
+end
+
 function GoalService.Start()
+	Players.PlayerAdded:Connect(watchSitting)
+	for _, player in Players:GetPlayers() do
+		watchSitting(player)
+	end
 	Net.Function("ClaimMission").OnServerInvoke = function(player, id)
 		local ok, a, b = pcall(claimMission, player, id)
 		if not ok then
