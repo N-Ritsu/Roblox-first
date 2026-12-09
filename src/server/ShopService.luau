@@ -108,6 +108,11 @@ end
 
 -- ベンチの座面（座れる Seat）。棚の表示は売れるたびに作り直すので、座っている人が落ちないよう Displays の外に置き、ベンチのあいだは残す
 local BENCH_WOOD = Color3.fromRGB(160, 110, 65)
+-- ベンチの板はひさしの色に塗る（ひさしを変えると描き直しで合う。見つからなければ木の色）
+local function benchColor(plot: PlotService.Plot): Color3
+	local awning = plot.model:FindFirstChild("AwningColor")
+	return if awning and awning:IsA("BasePart") then awning.Color else BENCH_WOOD
+end
 local function benchBase(plot: PlotService.Plot, offset: CFrame): CFrame
 	-- 入口から少し離し（外側へ0.5）、壁ぎわへ寄せる（+0.55）。雪だるま・立て看板・入口の幅と重ならない
 	local outward = if offset.Position.X < 0 then -0.5 else 0.5
@@ -122,13 +127,19 @@ local function setBenchSeats(plot: PlotService.Plot, on: boolean)
 		return
 	end
 	if folder then
+		-- 座っている人が落ちないよう作り直さず、色だけ合わせる
+		for _, seat in folder:GetChildren() do
+			if seat:IsA("BasePart") then
+				seat.Color = benchColor(plot)
+			end
+		end
 		return
 	end
 	local newFolder = Instance.new("Folder")
 	newFolder.Name = "BenchSeats"
 	for _, offset in ShopService.FrontDecorOffsets do
 		-- 座ると通りの方（-Z）を向く
-		Build.Part(newFolder, { Name = "BenchSeat", Size = Vector3.new(2.2, 0.25, 0.9), CFrame = benchBase(plot, offset) * CFrame.new(0, 1.1, 0), Color = BENCH_WOOD, Material = Enum.Material.WoodPlanks }, "Seat")
+		Build.Part(newFolder, { Name = "BenchSeat", Size = Vector3.new(2.2, 0.25, 0.9), CFrame = benchBase(plot, offset) * CFrame.new(0, 1.1, 0), Color = benchColor(plot), Material = Enum.Material.WoodPlanks }, "Seat")
 	end
 	newFolder.Parent = plot.model
 end
@@ -361,7 +372,7 @@ local function buildFrontDecor(plot: PlotService.Plot, parent: Instance, id: str
 				end
 				Build.Part(model, { Name = "BenchBackLeg", Size = Vector3.new(0.2, 0.8, 0.15), CFrame = at * CFrame.new(x, 1.6, 0.38), Color = Color3.fromRGB(60, 50, 45), Material = Enum.Material.Metal, CanCollide = false })
 			end
-			Build.Part(model, { Name = "BenchBack", Size = Vector3.new(2.2, 0.5, 0.15), CFrame = at * CFrame.new(0, 1.85, 0.4), Color = BENCH_WOOD, Material = Enum.Material.WoodPlanks, CanCollide = false })
+			Build.Part(model, { Name = "BenchBack", Size = Vector3.new(2.2, 0.5, 0.15), CFrame = at * CFrame.new(0, 1.85, 0.4), Color = benchColor(plot), Material = Enum.Material.WoodPlanks, CanCollide = false })
 			if winter then
 				Build.Part(model, { Name = "Snow", Size = Vector3.new(2.1, 0.1, 0.2), CFrame = at * CFrame.new(0, 2.15, 0.4), Color = snow, Material = Enum.Material.Snow, CanCollide = false })
 			end
