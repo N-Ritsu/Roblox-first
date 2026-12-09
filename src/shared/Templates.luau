@@ -360,7 +360,6 @@ local Templates = {
 		-- こたつ：木の天板・赤いふとん（天板より少し大きい箱）・木の台・上にみかん
 		name = "こたつ",
 		season = "winter",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Block", "Red", "Plastic", { 4, 1.5, 4 }, { 0, -1, 0 }),
 			p("Block", "Brown", "Wood", { 4, 0.5, 4 }, { 0, 0, 0 }),
@@ -382,6 +381,20 @@ local Templates = {
 			p("Block", "Red", "SmoothPlastic", { 0.5, 0.5, 1 }, { 0.5, -1.5, -2 }, { 1, 0 }),
 			p("Cylinder", "Black", "SmoothPlastic", { 3.5, 0.5, 0.5 }, { -1.5, -0.5, 0.5 }, UP),
 			p("Cylinder", "Black", "SmoothPlastic", { 3.5, 0.5, 0.5 }, { 1.5, -0.5, 0.5 }, UP),
+		},
+	},
+	{
+		-- ペンギン：黒い体と頭・白いおなか・白い目・オレンジのくちばし
+		name = "ペンギン",
+		season = "winter",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Ball", "Black", "SmoothPlastic", { 3, 3, 3 }, { 0, -1, 0 }),
+			p("Ball", "White", "SmoothPlastic", { 2, 2, 2 }, { 0, -1, -1 }),
+			p("Ball", "Black", "SmoothPlastic", { 2, 2, 2 }, { 0, 1, 0 }),
+			p("Ball", "White", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { -0.5, 1.5, -1 }),
+			p("Ball", "White", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0.5, 1.5, -1 }),
+			p("Block", "Orange", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 1, -1 }),
 		},
 	},
 	{
