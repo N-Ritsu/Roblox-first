@@ -335,7 +335,6 @@ local Templates = {
 		-- 雪うさぎ：白い体（球を2つ前後に並べて少し長く）・赤い目・緑の葉っぱの耳
 		name = "雪うさぎ",
 		season = "winter",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Ball", "White", "SmoothPlastic", { 3, 3, 3 }, { 0, -1, 0 }),
 			p("Ball", "White", "SmoothPlastic", { 2.5, 2.5, 2.5 }, { 0, -1.5, 1 }),
@@ -357,6 +356,20 @@ local Templates = {
 			p("Ball", "Orange", "SmoothPlastic", { 1, 1, 1 }, { -0.5, 0.5, 0 }),
 			p("Ball", "Orange", "SmoothPlastic", { 1, 1, 1 }, { 0.5, 0.5, -0.5 }),
 			p("Ball", "Green", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { -0.5, 1, 0 }),
+		},
+	},
+	{
+		-- スキー板：赤い板2枚（先は「たて45°」で手前が上に反る）と黒いストック2本
+		name = "スキー板",
+		season = "winter",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Block", "Red", "SmoothPlastic", { 0.5, 0.5, 4 }, { -0.5, -2, 0.5 }),
+			p("Block", "Red", "SmoothPlastic", { 0.5, 0.5, 4 }, { 0.5, -2, 0.5 }),
+			p("Block", "Red", "SmoothPlastic", { 0.5, 0.5, 1 }, { -0.5, -1.5, -2 }, { 1, 0 }),
+			p("Block", "Red", "SmoothPlastic", { 0.5, 0.5, 1 }, { 0.5, -1.5, -2 }, { 1, 0 }),
+			p("Cylinder", "Black", "SmoothPlastic", { 3.5, 0.5, 0.5 }, { -1.5, -0.5, 0.5 }, UP),
+			p("Cylinder", "Black", "SmoothPlastic", { 3.5, 0.5, 0.5 }, { 1.5, -0.5, 0.5 }, UP),
 		},
 	},
 	{
