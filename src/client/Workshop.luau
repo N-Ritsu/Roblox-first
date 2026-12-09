@@ -13,6 +13,7 @@ local ItemBuilder = require(Shared:WaitForChild("ItemBuilder"))
 local Net = require(Shared:WaitForChild("Net"))
 local Season = require(Shared:WaitForChild("Season"))
 local Templates = require(Shared:WaitForChild("Templates"))
+local TemplateNews = require(Shared:WaitForChild("TemplateNews"))
 local State = require(script.Parent:WaitForChild("State"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
@@ -24,6 +25,7 @@ local saveRemote = Net.Function("SaveDesign")
 local deleteRemote = Net.Function("DeleteDesign")
 local craftRemote = Net.Function("CraftItem")
 local holdEvent = Net.Event("HoldItem")
+local seenTemplatesEvent = Net.Event("SeenTemplates")
 
 local editing: any = nil -- 編集中のデザイン { name, parts }
 local editId: string? = nil -- 保存済みデザインを編集中ならその ID
@@ -997,6 +999,21 @@ local function createGui()
 			Workshop.Open()
 		end
 	end)
+	-- 前に工房を開いてから新しい見本が増えていたら🆕（開くとサーバーが seenTemplates を今のものにして消える）
+	local newKey = TemplateNews.Key()
+	local newBadge = UI.Label(openButton, "🆕", {
+		Size = UDim2.new(0, 30, 0, 22),
+		Position = UDim2.new(1, -20, 0, -6),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = Color3.fromRGB(150, 110, 210),
+		TextColor3 = Color3.new(1, 1, 1),
+		Visible = false,
+		ZIndex = 3,
+	})
+	UI.Corner(newBadge, 11)
+	State.Observe(function(profile)
+		newBadge.Visible = newKey ~= "" and type(profile.seenTemplates) == "string" and profile.seenTemplates ~= newKey
+	end)
 end
 
 function Workshop.Open()
@@ -1011,6 +1028,9 @@ function Workshop.Open()
 	UI.CloseOtherPanels(Workshop.Close)
 	panel.Visible = true
 	refresh()
+	if State.profile.seenTemplates ~= TemplateNews.Key() then
+		seenTemplatesEvent:FireServer()
+	end
 end
 
 function Workshop.Close()

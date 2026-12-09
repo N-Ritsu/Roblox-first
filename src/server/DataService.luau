@@ -60,6 +60,7 @@ export type Profile = {
 	lastDaily: number,
 	dailyStreak: number,
 	tutorialDone: boolean,
+	seenTemplates: string, -- 最後に工房を開いたときの見本の NEW のまとまり（TemplateNews.Key）
 	stats: { sold: number, earned: number },
 	lockJobId: string?,
 	lockTime: number?,
@@ -135,6 +136,7 @@ local function defaultProfile(): Profile
 		lastDaily = 0,
 		dailyStreak = 0,
 		tutorialDone = false,
+		seenTemplates = "",
 		stats = { sold = 0, earned = 0 },
 	}
 end

@@ -7,6 +7,7 @@ local TextService = game:GetService("TextService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ItemBuilder = require(Shared:WaitForChild("ItemBuilder"))
 local Net = require(Shared:WaitForChild("Net"))
+local TemplateNews = require(Shared:WaitForChild("TemplateNews"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local ShopService = require(script.Parent:WaitForChild("ShopService"))
 local HomeService = require(script.Parent:WaitForChild("HomeService"))
@@ -162,6 +163,15 @@ local function deleteDesign(player: Player, id: any): (boolean, string)
 end
 
 function DesignService.Start()
+	-- 工房を開いたら、今の見本の NEW を見たことにする（「工房」ボタンの🆕を消す）。中身はサーバーで決めるので、送られてくる値は使わない
+	Net.Event("SeenTemplates").OnServerEvent:Connect(function(player)
+		local profile = DataService.Get(player)
+		local key = TemplateNews.Key()
+		if profile and profile.seenTemplates ~= key then
+			profile.seenTemplates = key
+			DataService.Changed(player)
+		end
+	end)
 	Net.Function("SaveDesign").OnServerInvoke = function(player, raw, editId, fromTemplate)
 		local ok, a, b = pcall(saveDesign, player, raw, editId, fromTemplate)
 		if not ok then
