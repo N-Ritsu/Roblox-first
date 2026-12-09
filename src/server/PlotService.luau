@@ -217,8 +217,8 @@ local function buildHome(model: Model, origin: CFrame, accent: Color3)
 		end
 		-- ひじかけの上の小さなキャンドル（火は灯りが「キャンドル」のときだけ。HomeService がつける）
 		for _, x in { -3.2, 3.2 } do
-			Build.Part(home, { Name = "SofaCandle", Size = Vector3.new(0.6, 0.35, 0.35), CFrame = sofa * CFrame.new(x, 2.1, 0.7) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(250, 245, 235), Material = Enum.Material.SmoothPlastic, CanCollide = false, Shape = Enum.PartType.Cylinder }) -- 円柱は X 方向が軸なので縦に回す
-			local flame = Build.Part(home, { Name = "CandleFlame", Size = Vector3.new(0.25, 0.25, 0.25), CFrame = sofa * CFrame.new(x, 2.55, 0.7), Color = Color3.fromRGB(255, 170, 70), Material = Enum.Material.Neon, CanCollide = false, Transparency = 1, Shape = Enum.PartType.Ball })
+			Build.Part(home, { Name = "SofaCandle", Size = Vector3.new(0.6, 0.35, 0.35), CFrame = sofa * CFrame.new(x, 2.1, 0.45) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(250, 245, 235), Material = Enum.Material.SmoothPlastic, CanCollide = false, Shape = Enum.PartType.Cylinder }) -- 円柱は X 方向が軸なので縦に回す
+			local flame = Build.Part(home, { Name = "CandleFlame", Size = Vector3.new(0.25, 0.25, 0.25), CFrame = sofa * CFrame.new(x, 2.55, 0.45), Color = Color3.fromRGB(255, 170, 70), Material = Enum.Material.Neon, CanCollide = false, Transparency = 1, Shape = Enum.PartType.Ball })
 			local glow = Instance.new("PointLight")
 			glow.Range = 8
 			glow.Brightness = 1.2
