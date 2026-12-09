@@ -237,7 +237,6 @@ local Templates = {
 	},
 	{
 		name = "サボテン",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Cylinder", "Orange", "Plastic", { 1.5, 2.5, 2.5 }, { 0, -2, 0 }, UP),
 			p("Cylinder", "Green", "Plastic", { 4, 1.5, 1.5 }, { 0, 0.5, 0 }, UP),
@@ -319,6 +318,20 @@ local Templates = {
 			-- 位置は0.5きざみ（-1.8 だと保存時に -2 になり、灯りが入口の中に隠れていた）
 			p("Block", "Black", "Plastic", { 1.5, 1.5, 0.5 }, { 0, -0.5, -2 }),
 			p("Ball", "Yellow", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, -1, -2.5 }),
+		},
+	},
+	{
+		-- 雪うさぎ：白い体（球を2つ前後に並べて少し長く）・赤い目・緑の葉っぱの耳
+		name = "雪うさぎ",
+		season = "winter",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Ball", "White", "SmoothPlastic", { 3, 3, 3 }, { 0, -1, 0 }),
+			p("Ball", "White", "SmoothPlastic", { 2.5, 2.5, 2.5 }, { 0, -1.5, 1 }),
+			p("Ball", "Red", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { -0.5, -0.5, -1.5 }),
+			p("Ball", "Red", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0.5, -0.5, -1.5 }),
+			p("Block", "Green", "Plastic", { 0.5, 1.5, 1 }, { -0.5, 1, 0 }),
+			p("Block", "Green", "Plastic", { 0.5, 1.5, 1 }, { 0.5, 1, 0 }),
 		},
 	},
 	{
