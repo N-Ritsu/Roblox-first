@@ -144,6 +144,9 @@ Goals.List = {
 	{ id = "valentine10", text = "バレンタインの限定色を使った品を10個売る（2/14まで）", target = 10, reward = 300, season = "valentine", progress = function(p)
 		return p.valentineSold or 0
 	end },
+	{ id = "template20", text = "工房の見本からデザインを20個保存する", target = 20, reward = 400, progress = function(p)
+		return if type(p.templateSaves) == "number" then p.templateSaves else 0
+	end },
 	{ id = "sold200", text = "商品を200個売る", target = 200, reward = 400, progress = sold },
 	{ id = "earned5000", text = "売上を合計5000コインにする", target = 5000, reward = 500, progress = earned },
 } :: { Goal }
