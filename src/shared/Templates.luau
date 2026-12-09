@@ -192,7 +192,6 @@ local Templates = {
 	},
 	{
 		name = "とけい",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Cylinder", "Brown", "Wood", { 0.5, 4, 4 }, { 0, 2, 0 }, ALONG_Z),
 			p("Cylinder", "White", "SmoothPlastic", { 0.5, 3.5, 3.5 }, { 0, 2, -0.5 }, ALONG_Z),
@@ -224,6 +223,18 @@ local Templates = {
 			p("Block", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 1.5, 0 }),
 			p("Ball", "Orange", "SmoothPlastic", { 1, 1, 1 }, { 0, 2, 0 }),
 			p("Ball", "Yellow", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 2.5, 0 }),
+		},
+	},
+	{
+		name = "マグカップ",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Cylinder", "Red", "SmoothPlastic", { 3, 3, 3 }, { 0, 0, 0 }, UP),
+			p("Cylinder", "Brown", "SmoothPlastic", { 0.5, 2.5, 2.5 }, { 0, 1.5, 0 }, UP),
+			p("Block", "Red", "SmoothPlastic", { 1, 0.5, 0.5 }, { 2, 1, 0 }),
+			p("Block", "Red", "SmoothPlastic", { 1, 0.5, 0.5 }, { 2, -1, 0 }),
+			p("Block", "Red", "SmoothPlastic", { 0.5, 2.5, 0.5 }, { 2.5, 0, 0 }),
+			p("Ball", "White", "SmoothPlastic", { 1, 1, 1 }, { 0, 0, -1.5 }),
 		},
 	},
 	{
