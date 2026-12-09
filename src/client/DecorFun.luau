@@ -150,11 +150,100 @@ local function partyLights(plots: Instance)
 	end)
 end
 
+-- 夜の窓（見た目だけ・自分の画面の中だけ）：夜になるとお店の窓があたたかい色に光り、自宅の窓の外が夜空の色になる
+-- 自宅の窓はサーバーが冬の空の色に塗るので、色は変えずに、窓のすぐ内側に夜空の板を重ねて濃さだけ変える
+local NIGHT_SKY = Color3.fromRGB(25, 35, 80)
+local WARM_GLOW = Color3.fromRGB(255, 205, 130)
+local function nightFactor(clock: number): number
+	if clock >= 19 or clock < 5 then
+		return 1
+	elseif clock >= 17.5 then
+		return (clock - 17.5) / 1.5
+	elseif clock < 6.5 then
+		return 1 - (clock - 5) / 1.5
+	end
+	return 0
+end
+
+local function nightWindows(plots: Instance)
+	local Lighting = game:GetService("Lighting")
+	local panes: { [BasePart]: BasePart } = {}
+	local paneFolder = Instance.new("Folder")
+	paneFolder.Name = "NightWindowPanes"
+	paneFolder.Parent = workspace
+	local function makePane(window: BasePart, floor: BasePart): BasePart
+		local right = window.CFrame.RightVector
+		local inward = if (floor.Position - window.Position):Dot(right) > 0 then right else -right
+		local part = Instance.new("Part")
+		part.Name = "NightPane"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Material = Enum.Material.SmoothPlastic
+		part.Color = NIGHT_SKY
+		part.Size = Vector3.new(0.05, window.Size.Y, window.Size.Z)
+		part.CFrame = window.CFrame + inward * 0.13 -- 窓（厚さ0.2）の内側の面のすぐ手前。冬の雪（0.3）より奥
+		part.Transparency = 1
+		part.Parent = paneFolder
+		return part
+	end
+	task.spawn(function()
+		while true do
+			local f = nightFactor(Lighting.ClockTime)
+			for _, plot in plots:GetChildren() do
+				-- お店の窓（ガラス）：はじめの色を覚えておき、夜はあたたかい色に。暗いあいだはネオンで光らせる
+				for _, window in plot:GetChildren() do
+					if window.Name == "Window" and window:IsA("BasePart") then
+						local base = window:GetAttribute("DayColor")
+						if typeof(base) ~= "Color3" then
+							base = window.Color
+							window:SetAttribute("DayColor", base)
+							window:SetAttribute("DayMaterial", window.Material.Name)
+						end
+						window.Color = (base :: Color3):Lerp(WARM_GLOW, f)
+						if f > 0.6 then
+							window.Material = Enum.Material.Neon
+						else
+							local ok, material = pcall(function()
+								return (Enum.Material :: any)[window:GetAttribute("DayMaterial")]
+							end)
+							window.Material = if ok and material then material else Enum.Material.Glass
+						end
+					end
+				end
+				-- 自宅の窓：窓のすぐ内側（部屋の真ん中の側）に夜空の板を重ねる
+				local home = plot:FindFirstChild("Home")
+				local floor = home and home:FindFirstChild("Floor")
+				if home and floor and floor:IsA("BasePart") then
+					for _, window in home:GetChildren() do
+						if window.Name == "Window" and window:IsA("BasePart") then
+							local pane = panes[window] or makePane(window, floor)
+							panes[window] = pane
+							pane.Transparency = 1 - f * 0.85
+						end
+					end
+				end
+			end
+			-- 消えた窓の板を片付ける
+			for window, pane in panes do
+				if not window.Parent then
+					pane:Destroy()
+					panes[window] = nil
+				end
+			end
+			task.wait(1)
+		end
+	end)
+end
+
 function DecorFun.Start()
 	local player = Players.LocalPlayer
 	local plots = workspace:WaitForChild("Plots")
 	spinFeatured(plots)
 	partyLights(plots)
+	nightWindows(plots)
 	while true do
 		task.wait(0.15)
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
