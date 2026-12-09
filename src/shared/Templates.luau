@@ -139,6 +139,17 @@ local Templates = {
 		},
 	},
 	{
+		name = "ソファ",
+		parts = {
+			p("Block", "Blue", "Plastic", { 4, 1, 2 }, { 0, 0.5, 0 }),
+			p("Block", "Blue", "Plastic", { 4, 1.5, 0.5 }, { 0, 1.5, 1 }),
+			p("Block", "Blue", "Plastic", { 0.5, 1, 2 }, { -2, 1.5, 0 }),
+			p("Block", "Blue", "Plastic", { 0.5, 1, 2 }, { 2, 1.5, 0 }),
+			p("Block", "White", "Plastic", { 1.5, 0.5, 1.5 }, { -1, 1, -0.5 }),
+			p("Block", "White", "Plastic", { 1.5, 0.5, 1.5 }, { 1, 1, -0.5 }),
+		},
+	},
+	{
 		name = "クリスマスツリー",
 		needs = { colors = { "Holly", "Berry" } },
 		season = "winter",
