@@ -121,6 +121,8 @@ function HoldService.Hold(player: Player, designId: any)
 	if humanoid and humanoid.Health > 0 then
 		humanoid:EquipTool(tool)
 	end
+	DataService.AddTodayStat(profile, "held", 1) -- 今日のおねがい用
+	DataService.Changed(player)
 end
 
 function HoldService.Start()

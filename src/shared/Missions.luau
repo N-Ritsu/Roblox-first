@@ -25,6 +25,7 @@ Missions.Pool = {
 	{ id = "home1", text = "自宅にアイテムを1つ飾る", stat = "homed", target = 1 },
 	-- from：その日（日本時間の通し日数）から出す。足した日より前の日のおねがいが変わらないように、新しい種類には必ずつける
 	{ id = "exhibit1", text = "広場の作品コーナーに作品を飾る", stat = "exhibited", target = 1, from = 20791 }, -- 2026-12-04 から
+	{ id = "hold1", text = "工房で作品を選んで手に持つ", stat = "held", target = 1, from = 20797 }, -- 2026-12-10 から
 } :: { Mission }
 
 Missions.ById = {} :: { [string]: Mission }
