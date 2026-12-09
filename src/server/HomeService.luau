@@ -138,7 +138,7 @@ local function applyLight(plot: PlotService.Plot, lightId: string?)
 	end
 end
 
--- 自宅のラグの色（はじめの色は区画ごとにちがうので、最初に覚えておく）
+-- 自宅のラグの色（はじめの色は区画ごとにちがうので、最初に覚えておく）。ソファのクッションも同じ色
 local function applyRug(plot: PlotService.Plot, rugId: string?)
 	local home = plot.model:FindFirstChild("Home")
 	local rug = home and home:FindFirstChild("Rug")
@@ -151,6 +151,12 @@ local function applyRug(plot: PlotService.Plot, rugId: string?)
 	local entry = ShopUpgrades.HomeRugById[rugId or "default"]
 	local default = rug:GetAttribute("DefaultColor")
 	rug.Color = if entry and entry.color then entry.color elseif typeof(default) == "Color3" then default else rug.Color
+	-- ソファのクッションもラグと同じ色に
+	for _, part in (home :: Instance):GetChildren() do
+		if part.Name == "SofaCushion" and part:IsA("BasePart") then
+			part.Color = rug.Color
+		end
+	end
 end
 
 function HomeService.Render(player: Player)

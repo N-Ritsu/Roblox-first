@@ -215,6 +215,10 @@ local function buildHome(model: Model, origin: CFrame, accent: Color3)
 		for _, x in { -1.45, 1.45 } do
 			Build.Part(home, { Name = "SofaSeat", Size = Vector3.new(2.8, 0.6, 1.8), CFrame = sofa * CFrame.new(x, 1.1, -0.2), Color = sofaColor:Lerp(Color3.new(1, 1, 1), 0.15), Material = Enum.Material.Fabric }, "Seat")
 		end
+		-- ひじかけの内側に小さなクッション（色はラグと同じ。HomeService がラグの色を変えるとき一緒に塗る）
+		for _, x in { -2.45, 2.45 } do
+			Build.Part(home, { Name = "SofaCushion", Size = Vector3.new(0.8, 0.9, 0.35), CFrame = sofa * CFrame.new(x, 1.85, 0.6) * CFrame.Angles(math.rad(-12), 0, 0), Color = accent:Lerp(Color3.new(1, 1, 1), 0.55), Material = Enum.Material.Fabric, CanCollide = false })
+		end
 	end
 
 	-- 壁かけの棚板
