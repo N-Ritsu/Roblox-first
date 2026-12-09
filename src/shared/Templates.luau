@@ -180,6 +180,17 @@ local Templates = {
 		},
 	},
 	{
+		name = "ピアノ",
+		parts = {
+			p("Block", "Black", "SmoothPlastic", { 4, 3, 1.5 }, { 0, 1.5, 0.5 }),
+			p("Block", "White", "SmoothPlastic", { 4, 0.5, 1 }, { 0, 1.5, -0.5 }),
+			p("Block", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { -1, 2, -0.5 }),
+			p("Block", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 2, -0.5 }),
+			p("Block", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 1, 2, -0.5 }),
+			p("Block", "Brown", "Wood", { 2, 1, 1 }, { 0, 0.5, -2 }),
+		},
+	},
+	{
 		name = "クリスマスツリー",
 		needs = { colors = { "Holly", "Berry" } },
 		season = "winter",
