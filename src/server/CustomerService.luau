@@ -410,6 +410,20 @@ local function decide(design: any, price: number, preference: Preference?, rich:
 	return false, if price > value * 2 then "高すぎる…" else "うーん、高いなぁ"
 end
 
+-- 店主が自分の店先のベンチに座っていれば、その座席
+CustomerService.BenchGreetChance = 0.6
+local BENCH_GREETINGS = { "こんにちは、店長さん！", "ひと休み中ですか？", "店長さん、お店見ていきますね！", "いいお天気ですね！" }
+local function ownerOnBench(plot: PlotService.Plot, owner: Player): BasePart?
+	local seats = plot.model:FindFirstChild("BenchSeats")
+	local character = owner.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	if seats and seat and seat:IsDescendantOf(seats) then
+		return seat
+	end
+	return nil
+end
+
 local function visit(plot: PlotService.Plot, owner: Player, ctx: { model: Model? })
 	local isValid = function()
 		return plot.owner == owner and owner.Parent ~= nil
@@ -480,7 +494,17 @@ local function visit(plot: PlotService.Plot, owner: Player, ctx: { model: Model?
 	-- 店先の飾りがあれば、ときどき近い方の飾りを見てひとこと（まだ何も言っていないお客さんだけ。雰囲気づくりで買い方は変わらない）
 	local ownerData = DataService.Get(owner)
 	local decor = ownerData and ShopUpgrades.FrontDecorById[ownerData.interior.front or "None"]
-	if not spoke and decor and decor.lines and random:NextNumber() < CustomerService.FrontLineChance then
+	local benchSeat = ownerOnBench(plot, owner)
+	if benchSeat and random:NextNumber() < CustomerService.BenchGreetChance then
+		-- 店主が店先のベンチに座っていたら、そちらを向いてあいさつ（雰囲気づくりで買い方は変わらない）
+		customer.facing = benchSeat.Position - customer.position
+		place(customer, 0)
+		say(customer, BENCH_GREETINGS[random:NextInteger(1, #BENCH_GREETINGS)])
+		if not pause(1.6, isValid) then
+			return finish()
+		end
+		say(customer, nil)
+	elseif not spoke and decor and decor.lines and random:NextNumber() < CustomerService.FrontLineChance then
 		customer.facing = world(ShopService.FrontDecorOffsets[if side < 0 then 1 else 2].Position) - customer.position
 		place(customer, 0)
 		say(customer, decor.lines[random:NextInteger(1, #decor.lines)])
