@@ -102,7 +102,7 @@ local function spinFeatured(plots: Instance)
 	end)
 end
 
--- 自宅の灯りが「パーティー」なら、灯りの色をゆっくり虹色に変える（見た目だけ）
+-- 自宅の灯りが「パーティー」なら、灯りの色をゆっくり虹色に変える。「キャンドル」なら明るさと色をゆらゆら揺らす（見た目だけ）
 local function partyLights(plots: Instance)
 	task.spawn(function()
 		while true do
@@ -110,7 +110,8 @@ local function partyLights(plots: Instance)
 			local hue = (os.clock() * 0.15) % 1
 			for _, plot in plots:GetChildren() do
 				local home = plot:FindFirstChild("Home")
-				if home and home:GetAttribute("LightMode") == "party" then
+				local mode = home and home:GetAttribute("LightMode")
+				if home and mode == "party" then
 					local color = Color3.fromHSV(hue, 0.45, 1)
 					for _, lamp in home:GetChildren() do
 						if lamp.Name == "Lamp" and lamp:IsA("BasePart") then
@@ -118,6 +119,28 @@ local function partyLights(plots: Instance)
 							local light = lamp:FindFirstChildOfClass("PointLight")
 							if light then
 								light.Color = color
+							end
+						end
+					end
+				end
+				if home then
+					for i, lamp in home:GetChildren() do
+						local light = lamp.Name == "Lamp" and lamp:FindFirstChildOfClass("PointLight")
+						if light then
+							-- サーバーは明るさを変えないので、はじめの明るさを覚えておき、キャンドルをやめたら戻す
+							local base = light:GetAttribute("BaseBrightness")
+							if type(base) ~= "number" then
+								base = light.Brightness
+								light:SetAttribute("BaseBrightness", base)
+							end
+							if mode == "candle" then
+								-- 2つの波を重ねて、ろうそくの炎のように不規則に揺らす（灯りごとに少しずらす）
+								local t = os.clock() * 3 + i * 1.7
+								local flicker = 0.5 + 0.3 * math.sin(t) + 0.2 * math.sin(t * 2.9 + 1.3)
+								light.Brightness = (base :: number) * (0.7 + 0.45 * flicker)
+								light.Color = Color3.fromRGB(255, 140, 55):Lerp(Color3.fromRGB(255, 190, 110), flicker)
+							elseif light.Brightness ~= base then
+								light.Brightness = base :: number
 							end
 						end
 					end

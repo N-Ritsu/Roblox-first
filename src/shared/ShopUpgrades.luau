@@ -74,6 +74,7 @@ ShopUpgrades.HomeLights = {
 	{ id = "warm", name = "あたたか", color = Color3.fromRGB(255, 185, 115) },
 	{ id = "cool", name = "ひんやり", color = Color3.fromRGB(185, 215, 255) },
 	{ id = "party", name = "パーティー", color = Color3.fromRGB(255, 150, 220) },
+	{ id = "candle", name = "キャンドル", color = Color3.fromRGB(255, 155, 70) }, -- クライアントの DecorFun が明るさをゆらゆら揺らす
 }
 
 -- 自宅のラグ（床の真ん中の敷物）の色（無料で切り替え）。default は区画ごとのはじめの色
