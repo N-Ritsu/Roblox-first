@@ -673,12 +673,14 @@ local function exhibitSpot(): (Vector3?, Vector3?)
 	return flat + outward * 3 + Vector3.new(0, 0.4, 0), -outward
 end
 
--- 作品を手に持って近くにいる人（いなければ nil）。同じ人には HeldNoticeCooldown 秒あける
+-- 作品を手に持っているか、ベンチに座っていて近くにいる人（いなければ nil）。同じ人には HeldNoticeCooldown 秒あける
+-- 2つ目の返り値は言うことの種類（手に持っている方を先に見る）
 CustomerService.HeldNoticeRange = 14
 CustomerService.HeldNoticeCooldown = 30
 local HELD_LINES = { "それ、すてきだね！", "それ、どこで買えるの？", "手作りなの？ いいなぁ", "かわいい！ 見せて見せて", "わたしもそういうのほしい！" }
+local SEATED_LINES = { "ベンチでひと休み、いいね", "いいお天気だね！", "となり、すわってもいい？", "ここ、気持ちいいよね" }
 local lastHeldNotice: { [Player]: number } = {}
-local function nearbyHolder(position: Vector3): (Player?, Vector3?)
+local function nearbyHolder(position: Vector3): (Player?, Vector3?, { string }?)
 	local now = os.clock()
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
@@ -691,13 +693,15 @@ local function nearbyHolder(position: Vector3): (Player?, Vector3?)
 					break
 				end
 			end
-			if holding and (root.Position - position).Magnitude <= CustomerService.HeldNoticeRange then
+			local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
+			local seated = humanoid ~= nil and humanoid.SeatPart ~= nil
+			if (holding or seated) and (root.Position - position).Magnitude <= CustomerService.HeldNoticeRange then
 				lastHeldNotice[player] = now
-				return player, root.Position
+				return player, root.Position, if holding then HELD_LINES else SEATED_LINES
 			end
 		end
 	end
-	return nil, nil
+	return nil, nil, nil
 end
 
 local function passerby()
@@ -727,12 +731,12 @@ local function passerby()
 			task.wait(random:NextNumber(3, 5))
 			say(walker, nil)
 		end
-		-- 作品を手に持った人が近くにいれば、そちらを向いてひとこと
-		local holder, holderPosition = nearbyHolder(walker.position)
-		if holder and holderPosition then
+		-- 作品を手に持った人・ベンチに座っている人が近くにいれば、そちらを向いてひとこと
+		local holder, holderPosition, lines = nearbyHolder(walker.position)
+		if holder and holderPosition and lines then
 			walker.facing = holderPosition - walker.position
 			place(walker, 0)
-			say(walker, HELD_LINES[random:NextInteger(1, #HELD_LINES)])
+			say(walker, lines[random:NextInteger(1, #lines)])
 			task.wait(3)
 			say(walker, nil)
 		end
