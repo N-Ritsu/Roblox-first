@@ -678,28 +678,31 @@ end
 CustomerService.HeldNoticeRange = 14
 CustomerService.HeldNoticeCooldown = 30
 local HELD_LINES = { "それ、すてきだね！", "それ、どこで買えるの？", "手作りなの？ いいなぁ", "かわいい！ 見せて見せて", "わたしもそういうのほしい！" }
-local SEATED_LINES = { "ベンチでひと休み、いいね", "いいお天気だね！", "となり、すわってもいい？", "ここ、気持ちいいよね" }
+local SEATED_LINES = { "ベンチでひと休み、いいね", "のんびりしてるね！", "となり、すわってもいい？", "ここ、気持ちいいよね" }
 local lastHeldNotice: { [Player]: number } = {}
 local function nearbyHolder(position: Vector3): (Player?, Vector3?, { string }?)
 	local now = os.clock()
+	-- 手に持っている人を先に探し、いなければ座っている人を探す（人の並び順で後回しにならないように）
+	local seatedPlayer: Player?, seatedPosition: Vector3? = nil, nil
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if root and root:IsA("BasePart") and now - (lastHeldNotice[player] or -math.huge) >= CustomerService.HeldNoticeCooldown then
-			local holding = false
+		if root and root:IsA("BasePart") and now - (lastHeldNotice[player] or -math.huge) >= CustomerService.HeldNoticeCooldown and (root.Position - position).Magnitude <= CustomerService.HeldNoticeRange then
 			for _, child in (character :: Model):GetChildren() do
 				if child:IsA("Tool") and child:GetAttribute("HeldItem") then
-					holding = true
-					break
+					lastHeldNotice[player] = now
+					return player, root.Position, HELD_LINES
 				end
 			end
 			local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
-			local seated = humanoid ~= nil and humanoid.SeatPart ~= nil
-			if (holding or seated) and (root.Position - position).Magnitude <= CustomerService.HeldNoticeRange then
-				lastHeldNotice[player] = now
-				return player, root.Position, if holding then HELD_LINES else SEATED_LINES
+			if seatedPlayer == nil and humanoid ~= nil and humanoid.SeatPart ~= nil then
+				seatedPlayer, seatedPosition = player, root.Position
 			end
 		end
+	end
+	if seatedPlayer then
+		lastHeldNotice[seatedPlayer] = now
+		return seatedPlayer, seatedPosition, SEATED_LINES
 	end
 	return nil, nil, nil
 end
