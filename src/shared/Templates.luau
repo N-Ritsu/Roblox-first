@@ -161,6 +161,7 @@ local Templates = {
 	},
 	{
 		name = "丸テーブル",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Cylinder", "White", "SmoothPlastic", { 0.5, 4, 4 }, { 0, 2.5, 0 }, UP),
 			p("Cylinder", "Brown", "Wood", { 2.5, 0.5, 0.5 }, { 0, 1, 0 }, UP),
@@ -170,6 +171,7 @@ local Templates = {
 	},
 	{
 		name = "本だな",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Block", "Brown", "Wood", { 4, 4, 0.5 }, { 0, 1.5, 1 }),
 			p("Block", "Brown", "Wood", { 4, 0.5, 2 }, { 0, 0, 0 }),
@@ -181,6 +183,7 @@ local Templates = {
 	},
 	{
 		name = "ピアノ",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Block", "Black", "SmoothPlastic", { 4, 3, 1.5 }, { 0, 1.5, 0.5 }),
 			p("Block", "White", "SmoothPlastic", { 4, 0.5, 1 }, { 0, 1.5, -0.5 }),

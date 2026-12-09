@@ -569,7 +569,14 @@ local function buildDesignList()
 		end
 		templatesOpen = own < 3
 	end
-	local toggle = UI.Button(designList, if templatesOpen then "▼ 見本から作る" else "▶ 見本から作る（押すと開く）", Color3.fromRGB(130, 100, 180), { Size = UDim2.new(1, -8, 0, 28), LayoutOrder = 1000 })
+	local hasNew = false
+	for _, template in Templates :: any do
+		if template.new then
+			hasNew = true
+		end
+	end
+	local newMark = if hasNew then " 🆕" else ""
+	local toggle = UI.Button(designList, if templatesOpen then "▼ 見本から作る" .. newMark else "▶ 見本から作る（押すと開く）" .. newMark, Color3.fromRGB(130, 100, 180), { Size = UDim2.new(1, -8, 0, 28), LayoutOrder = 1000 })
 	toggle.Activated:Connect(function()
 		templatesOpen = not templatesOpen
 		buildDesignList()
@@ -598,9 +605,9 @@ local function buildDesignList()
 		local needText = if #missing > 0 then ("（要：%s）"):format(table.concat(missing, "・")) else ""
 		local button = UI.Button(
 			designList,
-			"見本：" .. template.name .. needText,
+			(if (template :: any).new then "🆕見本：" else "見本：") .. template.name .. needText,
 			if #missing > 0 then Color3.fromRGB(150, 140, 165) else Color3.fromRGB(150, 110, 210),
-			{ Size = UDim2.new(1, -8, 0, 30), LayoutOrder = 1000 + i }
+			{ Size = UDim2.new(1, -8, 0, 30), LayoutOrder = 1000 + i + (if (template :: any).new then 0 else 200) } -- NEW の見本を上に
 		)
 		button.Activated:Connect(function()
 			editing = { name = template.name, parts = deepCopy(template.parts) }
