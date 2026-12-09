@@ -125,7 +125,7 @@ local function partyLights(plots: Instance)
 				end
 				if home then
 					for i, lamp in home:GetChildren() do
-						local light = lamp.Name == "Lamp" and lamp:FindFirstChildOfClass("PointLight")
+						local light = (lamp.Name == "Lamp" or lamp.Name == "CandleFlame") and lamp:FindFirstChildOfClass("PointLight") -- ソファのキャンドルの火も揺らす
 						if light then
 							-- サーバーは明るさを変えないので、はじめの明るさを覚えておき、キャンドルをやめたら戻す
 							local base = light:GetAttribute("BaseBrightness")

@@ -215,6 +215,17 @@ local function buildHome(model: Model, origin: CFrame, accent: Color3)
 		for _, x in { -1.45, 1.45 } do
 			Build.Part(home, { Name = "SofaSeat", Size = Vector3.new(2.8, 0.6, 1.8), CFrame = sofa * CFrame.new(x, 1.1, -0.2), Color = sofaColor:Lerp(Color3.new(1, 1, 1), 0.15), Material = Enum.Material.Fabric }, "Seat")
 		end
+		-- ひじかけの上の小さなキャンドル（火は灯りが「キャンドル」のときだけ。HomeService がつける）
+		for _, x in { -3.2, 3.2 } do
+			Build.Part(home, { Name = "SofaCandle", Size = Vector3.new(0.6, 0.35, 0.35), CFrame = sofa * CFrame.new(x, 2.1, 0.7) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(250, 245, 235), Material = Enum.Material.SmoothPlastic, CanCollide = false, Shape = Enum.PartType.Cylinder }) -- 円柱は X 方向が軸なので縦に回す
+			local flame = Build.Part(home, { Name = "CandleFlame", Size = Vector3.new(0.25, 0.25, 0.25), CFrame = sofa * CFrame.new(x, 2.55, 0.7), Color = Color3.fromRGB(255, 170, 70), Material = Enum.Material.Neon, CanCollide = false, Transparency = 1, Shape = Enum.PartType.Ball })
+			local glow = Instance.new("PointLight")
+			glow.Range = 8
+			glow.Brightness = 1.2
+			glow.Color = Color3.fromRGB(255, 150, 60)
+			glow.Enabled = false
+			glow.Parent = flame
+		end
 		-- ひじかけの内側に小さなクッション（色はラグと同じ。HomeService がラグの色を変えるとき一緒に塗る）
 		for _, x in { -2.45, 2.45 } do
 			Build.Part(home, { Name = "SofaCushion", Size = Vector3.new(0.8, 0.9, 0.35), CFrame = sofa * CFrame.new(x, 1.85, 0.6) * CFrame.Angles(math.rad(-12), 0, 0), Color = accent:Lerp(Color3.new(1, 1, 1), 0.55), Material = Enum.Material.Fabric, CanCollide = false })

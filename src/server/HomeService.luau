@@ -127,7 +127,16 @@ local function applyLight(plot: PlotService.Plot, lightId: string?)
 	end
 	local entry = ShopUpgrades.HomeLightById[lightId or "normal"] or ShopUpgrades.HomeLights[1]
 	home:SetAttribute("LightMode", entry.id)
+	local candle = entry.id == "candle"
 	for _, lamp in home:GetChildren() do
+		if lamp.Name == "CandleFlame" and lamp:IsA("BasePart") then
+			-- ソファのひじかけのキャンドルは「キャンドル」のときだけ火がともる
+			lamp.Transparency = if candle then 0 else 1
+			local glow = lamp:FindFirstChildOfClass("PointLight")
+			if glow then
+				glow.Enabled = candle
+			end
+		end
 		if lamp.Name == "Lamp" and lamp:IsA("BasePart") then
 			lamp.Color = entry.color:Lerp(Color3.new(1, 1, 1), 0.4)
 			local light = lamp:FindFirstChildOfClass("PointLight")
