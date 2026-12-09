@@ -138,6 +138,21 @@ local function applyLight(plot: PlotService.Plot, lightId: string?)
 	end
 end
 
+-- 自宅のラグの色（はじめの色は区画ごとにちがうので、最初に覚えておく）
+local function applyRug(plot: PlotService.Plot, rugId: string?)
+	local home = plot.model:FindFirstChild("Home")
+	local rug = home and home:FindFirstChild("Rug")
+	if not rug or not rug:IsA("BasePart") then
+		return
+	end
+	if rug:GetAttribute("DefaultColor") == nil then
+		rug:SetAttribute("DefaultColor", rug.Color)
+	end
+	local entry = ShopUpgrades.HomeRugById[rugId or "default"]
+	local default = rug:GetAttribute("DefaultColor")
+	rug.Color = if entry and entry.color then entry.color elseif typeof(default) == "Color3" then default else rug.Color
+end
+
 function HomeService.Render(player: Player)
 	local plot = PlotService.Get(player)
 	local profile = DataService.Get(player)
@@ -151,6 +166,7 @@ function HomeService.Render(player: Player)
 	setLikes(plot, profile.homeLikes)
 	applyInterior(plot, profile.interior.homeWall, profile.interior.homeFloor)
 	applyLight(plot, profile.homeLight)
+	applyRug(plot, profile.homeRug)
 	for key, placed in profile.home do
 		local spot = placement(key, profile.homeExpanded)
 		local design = profile.designs[placed.designId]
@@ -171,6 +187,7 @@ local function clear(plot: PlotService.Plot)
 	setExtraCells(plot, false)
 	applyInterior(plot, nil, nil)
 	applyLight(plot, nil)
+	applyRug(plot, nil)
 	local home = plot.model:FindFirstChild("Home")
 	local folder = home and home:FindFirstChild("Decor")
 	if folder then
@@ -484,6 +501,25 @@ function HomeService.Start()
 			applyLight(plot, entry.id)
 		end
 		return true, ("灯りを「%s」にしました"):format(entry.name)
+	end
+	Net.Function("SetHomeRug").OnServerInvoke = function(player, id)
+		local now = os.clock()
+		if lastRequest[player] and now - lastRequest[player] < 0.5 then
+			return false, "少し待ってからどうぞ"
+		end
+		lastRequest[player] = now
+		local profile = DataService.Get(player)
+		local entry = type(id) == "string" and ShopUpgrades.HomeRugById[id]
+		if not profile or not entry then
+			return false, "設定できませんでした"
+		end
+		profile.homeRug = entry.id
+		DataService.Changed(player)
+		local plot = PlotService.Get(player)
+		if plot then
+			applyRug(plot, entry.id)
+		end
+		return true, ("ラグを「%s」にしました"):format(entry.name)
 	end
 	game:GetService("Players").PlayerRemoving:Connect(function(player)
 		lastRequest[player] = nil

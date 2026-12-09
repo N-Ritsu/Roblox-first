@@ -26,6 +26,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local setCellRemote = Net.Function("SetHomeCell")
 local publicRemote = Net.Function("SetHomePublic")
 local lightRemote = Net.Function("SetHomeLight")
+local rugRemote = Net.Function("SetHomeRug")
 local ShopUpgrades = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("ShopUpgrades"))
 local expandRemote = Net.Function("ExpandHome")
 local deleteRemote = Net.Function("DeleteDesign")
@@ -33,6 +34,7 @@ local holdEvent = Net.Event("HoldItem")
 local discardArmed: string? = nil
 local publicButton: TextButton
 local lightButton: TextButton
+local rugButton: TextButton
 
 local panel: Frame
 local grid: Frame
@@ -69,6 +71,8 @@ local function render()
 	end
 	local currentLight = ShopUpgrades.HomeLightById[profile.homeLight or "normal"] or ShopUpgrades.HomeLights[1]
 	lightButton.Text = "灯り：" .. currentLight.name
+	local currentRug = ShopUpgrades.HomeRugById[profile.homeRug or "default"] or ShopUpgrades.HomeRugs[1]
+	rugButton.Text = "ラグ：" .. currentRug.name
 	publicButton.Text = if profile.homePublic then ("公開中 ♥%d"):format(profile.homeLikes or 0) else "非公開"
 	publicButton.BackgroundColor3 = if profile.homePublic then UI.Colors.Good else UI.Colors.Muted
 	-- 壁かけ：奥の壁を向いたとき +X が左なので、左から w6, w5, … w1
@@ -295,7 +299,7 @@ function HomePanel.Start()
 	constraint.Parent = panel
 
 	UI.Label(panel, "模様替え", {
-		Size = UDim2.new(1, -370, 0, 34),
+		Size = UDim2.new(1, -490, 0, 34),
 		Position = UDim2.new(0, 16, 0, 8),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
@@ -319,6 +323,31 @@ function HomePanel.Start()
 		busy = true
 		local ok, result, message = pcall(function()
 			return lightRemote:InvokeServer(nextLight.id)
+		end)
+		busy = false
+		if ok then
+			toast(tostring(message), if result then UI.Colors.Good else UI.Colors.Accent)
+		else
+			toast("通信に失敗しました", UI.Colors.Accent)
+		end
+	end)
+	-- ラグ：押すたびに次の色へ（無料）
+	rugButton = UI.Button(panel, "ラグ：はじめの色", Color3.fromRGB(240, 200, 170), { Size = UDim2.new(0, 120, 0, 36), Position = UDim2.new(1, -462, 0, 8) })
+	rugButton.Activated:Connect(function()
+		local profile = State.profile
+		if not profile or busy then
+			return
+		end
+		local index = 1
+		for i, entry in ShopUpgrades.HomeRugs do
+			if entry.id == (profile.homeRug or "default") then
+				index = i
+			end
+		end
+		local nextRug = ShopUpgrades.HomeRugs[index % #ShopUpgrades.HomeRugs + 1]
+		busy = true
+		local ok, result, message = pcall(function()
+			return rugRemote:InvokeServer(nextRug.id)
 		end)
 		busy = false
 		if ok then

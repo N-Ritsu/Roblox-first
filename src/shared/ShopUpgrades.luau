@@ -76,6 +76,17 @@ ShopUpgrades.HomeLights = {
 	{ id = "party", name = "パーティー", color = Color3.fromRGB(255, 150, 220) },
 }
 
+-- 自宅のラグ（床の真ん中の敷物）の色（無料で切り替え）。default は区画ごとのはじめの色
+ShopUpgrades.HomeRugs = {
+	{ id = "default", name = "はじめの色" },
+	{ id = "cream", name = "クリーム", color = Color3.fromRGB(245, 232, 205) },
+	{ id = "sky", name = "空色", color = Color3.fromRGB(175, 215, 245) },
+	{ id = "sakura", name = "さくら", color = Color3.fromRGB(245, 200, 215) },
+	{ id = "mint", name = "ミント", color = Color3.fromRGB(185, 235, 210) },
+	{ id = "gray", name = "グレー", color = Color3.fromRGB(165, 165, 170) },
+	{ id = "wine", name = "ワイン", color = Color3.fromRGB(135, 45, 65) },
+} :: { { id: string, name: string, color: Color3? } }
+
 -- 看板の板の色（文字は明るさに合わせて白か黒になる）
 export type SignStyle = { id: string, name: string, color: Color3, price: number }
 ShopUpgrades.Signs = {
@@ -103,6 +114,7 @@ ShopUpgrades.SignById = index(ShopUpgrades.Signs)
 ShopUpgrades.HomeWallById = index(ShopUpgrades.HomeWalls)
 ShopUpgrades.HomeFloorById = index(ShopUpgrades.HomeFloors)
 ShopUpgrades.HomeLightById = index(ShopUpgrades.HomeLights)
+ShopUpgrades.HomeRugById = index(ShopUpgrades.HomeRugs)
 ShopUpgrades.FrontDecorById = index(ShopUpgrades.FrontDecors)
 
 -- 背景色の上で読みやすい文字色
