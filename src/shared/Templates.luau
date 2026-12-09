@@ -161,7 +161,6 @@ local Templates = {
 	},
 	{
 		name = "丸テーブル",
-		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
 		parts = {
 			p("Cylinder", "White", "SmoothPlastic", { 0.5, 4, 4 }, { 0, 2.5, 0 }, UP),
 			p("Cylinder", "Brown", "Wood", { 2.5, 0.5, 0.5 }, { 0, 1, 0 }, UP),
@@ -191,6 +190,18 @@ local Templates = {
 			p("Block", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 2, -0.5 }),
 			p("Block", "Black", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 1, 2, -0.5 }),
 			p("Block", "Brown", "Wood", { 2, 1, 1 }, { 0, 0.5, -2 }),
+		},
+	},
+	{
+		name = "とけい",
+		new = true, -- 最近足した見本（一覧の上に「NEW」で出す。次に見本を足すときに外す）
+		parts = {
+			p("Cylinder", "Brown", "Wood", { 0.5, 4, 4 }, { 0, 2, 0 }, ALONG_Z),
+			p("Cylinder", "White", "SmoothPlastic", { 0.5, 3.5, 3.5 }, { 0, 2, -0.5 }, ALONG_Z),
+			p("Block", "Black", "SmoothPlastic", { 0.5, 1, 0.5 }, { 0, 2.5, -1 }),
+			p("Block", "Black", "SmoothPlastic", { 1.5, 0.5, 0.5 }, { 0.5, 2, -1 }),
+			p("Ball", "Red", "SmoothPlastic", { 0.5, 0.5, 0.5 }, { 0, 2, -1 }),
+			p("Block", "Brown", "Wood", { 2, 0.5, 1.5 }, { 0, 0, 0 }),
 		},
 	},
 	{
