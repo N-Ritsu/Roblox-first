@@ -89,6 +89,9 @@ Goals.List = {
 		local front = p.interior and p.interior.front
 		return if type(front) == "string" and front ~= "None" then 1 else 0
 	end },
+	{ id = "rug1", text = "自宅のラグの色を変える（模様替え画面）", target = 1, reward = 30, progress = function(p)
+		return if type(p.homeRug) == "string" and p.homeRug ~= "default" then 1 else 0
+	end },
 	{ id = "front4", text = "店先の飾りを4種類そろえる", target = 4, reward = 200, progress = function(p)
 		return frontDecorCount(p)
 	end },

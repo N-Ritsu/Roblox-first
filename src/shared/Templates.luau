@@ -160,6 +160,15 @@ local Templates = {
 		},
 	},
 	{
+		name = "丸テーブル",
+		parts = {
+			p("Cylinder", "White", "SmoothPlastic", { 0.5, 4, 4 }, { 0, 2.5, 0 }, UP),
+			p("Cylinder", "Brown", "Wood", { 2.5, 0.5, 0.5 }, { 0, 1, 0 }, UP),
+			p("Cylinder", "Brown", "Wood", { 0.5, 2.5, 2.5 }, { 0, 0, 0 }, UP),
+			p("Ball", "Red", "SmoothPlastic", { 1, 1, 1 }, { 0, 3, 0 }),
+		},
+	},
+	{
 		name = "クリスマスツリー",
 		needs = { colors = { "Holly", "Berry" } },
 		season = "winter",
