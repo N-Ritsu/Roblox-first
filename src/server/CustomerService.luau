@@ -350,6 +350,19 @@ CustomerService.ValentineChance = 0.08
 CustomerService.ValentineBonus = 1.8
 local NEW_YEAR_LINES = { "あけましておめでとう！", "お年玉で買い物に来たよ", "今年もよろしくね", "初売りはここかな？" }
 local WINTER_LINES = { "今日は寒いね〜", "雪がきれいだね！", "プレゼントを探しに来たよ", "もうすぐクリスマスだね", "あったかい物あるかな？" }
+local CHRISTMAS_LINES = { "メリークリスマス！", "サンタさん、来るかな？", "ツリーがきらきらだね" }
+-- 冬のひとこと（クリスマスの2日間はクリスマスのひとことが多め。クリスマスが過ぎたら「もうすぐクリスマス」は言わない）
+local function winterLine(): string
+	if Season.IsActive("christmas") and random:NextNumber() < 0.6 then
+		return CHRISTMAS_LINES[random:NextInteger(1, #CHRISTMAS_LINES)]
+	end
+	local line = WINTER_LINES[random:NextInteger(1, #WINTER_LINES)]
+	local month, day = Season.TodayJST()
+	if line == "もうすぐクリスマスだね" and not (month == 12 and day < 24) then
+		line = "雪がきれいだね！"
+	end
+	return line
+end
 
 local function usesWinterColor(design: any): boolean
 	for _, part in design.parts do
@@ -484,7 +497,7 @@ local function visit(plot: PlotService.Plot, owner: Player, ctx: { model: Model?
 		say(customer, NEW_YEAR_LINES[random:NextInteger(1, #NEW_YEAR_LINES)]) -- お正月はお正月のひとこと
 	elseif Season.IsActive("winter") and random:NextNumber() < CustomerService.WinterLineChance then
 		-- 好みのないふつうのお客さんは、冬の間ときどき冬のひとこと（雰囲気づくりだけで、買い方は変わらない）
-		say(customer, WINTER_LINES[random:NextInteger(1, #WINTER_LINES)])
+		say(customer, winterLine())
 	end
 	local spoke = customer.bubble.Visible
 	if not go(side * 2, 0.6, -10) then
@@ -673,6 +686,24 @@ local function exhibitSpot(): (Vector3?, Vector3?)
 	return flat + outward * 3 + Vector3.new(0, 0.4, 0), -outward
 end
 
+-- だれにも話しかけなかったとき、ときどき言うひとりごと（季節・夜で変わる。雰囲気づくりだけ）
+CustomerService.PasserbyChatChance = 0.2
+local PLAZA_LINES = { "今日はどのお店に行こうかな", "噴水、きれいだね", "新しいお店、できてるかな？", "いい風だなぁ", "なにか買って帰ろうかな" }
+local NIGHT_LINES = { "星がきれいだなぁ", "夜の広場もいいね", "そろそろ帰ろうかな", "お店の灯り、あったかいね" }
+local function idleLine(): string
+	if Season.IsActive("newyear") then
+		return NEW_YEAR_LINES[random:NextInteger(1, #NEW_YEAR_LINES)]
+	end
+	if Season.IsActive("winter") and random:NextNumber() < 0.5 then
+		return winterLine()
+	end
+	local clock = game:GetService("Lighting").ClockTime
+	if clock >= 18.5 or clock < 5.5 then
+		return NIGHT_LINES[random:NextInteger(1, #NIGHT_LINES)]
+	end
+	return PLAZA_LINES[random:NextInteger(1, #PLAZA_LINES)]
+end
+
 -- 作品を手に持っているか、ベンチに座っていて近くにいる人（いなければ nil）。同じ人には HeldNoticeCooldown 秒あける
 -- 2つ目の返り値は言うことの種類（手に持っている方を先に見る）
 CustomerService.HeldNoticeRange = 14
@@ -740,6 +771,10 @@ local function passerby()
 			walker.facing = holderPosition - walker.position
 			place(walker, 0)
 			say(walker, lines[random:NextInteger(1, #lines)])
+			task.wait(3)
+			say(walker, nil)
+		elseif not spot and random:NextNumber() < CustomerService.PasserbyChatChance then
+			say(walker, idleLine())
 			task.wait(3)
 			say(walker, nil)
 		end
