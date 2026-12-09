@@ -48,6 +48,17 @@ local function streak(profile: any): number
 	return profile.dailyStreak
 end
 
+-- 店先の飾りの種類：無料の植木鉢と、買った飾りの数（「なし」は数えない）
+local function frontDecorCount(profile: any): number
+	local n = 0
+	for _, entry in ShopUpgrades.FrontDecors do
+		if entry.id ~= "None" and (entry.price == 0 or (profile.ownedInterior and profile.ownedInterior["front:" .. entry.id])) then
+			n += 1
+		end
+	end
+	return n
+end
+
 local Goals = {}
 
 Goals.List = {
@@ -79,14 +90,10 @@ Goals.List = {
 		return if type(front) == "string" and front ~= "None" then 1 else 0
 	end },
 	{ id = "front4", text = "店先の飾りを4種類そろえる", target = 4, reward = 200, progress = function(p)
-		-- 無料の植木鉢と、買った飾りの数（「なし」は数えない）
-		local n = 0
-		for _, entry in ShopUpgrades.FrontDecors do
-			if entry.id ~= "None" and (entry.price == 0 or (p.ownedInterior and p.ownedInterior["front:" .. entry.id])) then
-				n += 1
-			end
-		end
-		return n
+		return frontDecorCount(p)
+	end },
+	{ id = "front6", text = "店先の飾りを6種類そろえる", target = 6, reward = 300, progress = function(p)
+		return frontDecorCount(p)
 	end },
 	{ id = "missions5", text = "今日のおねがいを5日ぶんぜんぶかなえる", target = 5, reward = 300, progress = function(p)
 		return p.missionAllDays or 0
